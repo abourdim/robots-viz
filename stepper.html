@@ -1,0 +1,30 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Stepper motor</title><link rel="stylesheet" href="maker-viz.css"></head><body>
+<a class="mv-nav" href="index.html">← Back</a><div id="app"></div>
+<script src="maker-viz.js"></script><script>
+function stage(s){
+  const coils = ['A','B','C','D'];
+  const activeIdx = s.step % 4;
+  const stepSize = 360 / (4 * s.micro);
+  const rot = s.step * stepSize;
+  return `<svg viewBox="0 0 540 260">
+    <rect width="540" height="260" fill="#F4E8CB"/>
+    <g transform="translate(270,130)">
+      <circle r="80" fill="#DDD" stroke="#264653" stroke-width="2"/>
+      ${coils.map((c,i)=>{const a=i*90; return `<g transform="rotate(${a})"><rect x="-18" y="-80" width="36" height="30" fill="${i===activeIdx?'#FFD700':'#888'}" stroke="#264653" stroke-width="2"/><text y="-60" text-anchor="middle" font-size="11" font-weight="bold" fill="${i===activeIdx?'#264653':'#FFF'}">${c}</text></g>`;}).join('')}
+      <g transform="rotate(${rot})">
+        <rect x="-3" y="-40" width="6" height="80" fill="#E63946"/>
+        <circle r="5" fill="#264653"/>
+      </g>
+    </g>
+    <text x="270" y="230" text-anchor="middle" font-size="12" font-weight="bold" fill="#264653">👣 step ${s.step} · mode ${s.micro>1?'1/'+s.micro+' microsteps':'full-step'} · ${stepSize.toFixed(2)}°/step</text>
+    <text x="270" y="248" text-anchor="middle" font-size="10" fill="#264653">microstep = finer + smoother, but less holding torque</text>
+  </svg>`;
+}
+MakerViz.create({mount:'#app',title:'👣 Stepper Motor',subtitle:'Click-clack robot dancer!',
+  vars:{step:{label:'👣 step',value:0,color:'#E63946'},micro:{label:'🔢 mode',value:'full',color:'#FFD700'}},
+  extras:[{kind:'slider',id:'mS',label:'Microstep (1=full)',min:1,max:16,value:1,step:1,onInput(v,s){s.micro=v;}}],
+  lines:['Energize coil A → rotor snaps aligned','Energize B → rotor moves 90° (or 1 step)','Sequence A→B→C→D → one full rotation','Microstep = partial coil currents between'],
+  phases:['A','B','C','D'],onInit(s){s.step=0;s.micro=1;},onReset(s){s.step=0;s.micro=1;},stage,
+  run(p,s,ui){const n=['A','B','C','D'].indexOf(p)+1;ui.activeLine(n);s.step++;ui.setVar('step',s.step,{flash:true});ui.setVar('micro',s.micro===1?'full':'1/'+s.micro,{display:s.micro===1?'full':'1/'+s.micro});}
+});
+</script></body></html>

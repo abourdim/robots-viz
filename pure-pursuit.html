@@ -1,0 +1,36 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Pure pursuit</title><link rel="stylesheet" href="maker-viz.css"></head><body>
+<a class="mv-nav" href="index.html">← Back</a><div id="app"></div>
+<script src="maker-viz.js"></script><script>
+const PATH = Array.from({length:60},(_,i)=>({x:60+i*8,y:140+Math.sin(i*0.2)*50}));
+function stage(s){
+  const la = s.lookahead;
+  let target = PATH[PATH.length-1];
+  for (const p of PATH){const d=Math.hypot(p.x-s.rx,p.y-s.ry);if(d>la){target=p;break;}}
+  return `<svg viewBox="0 0 540 260">
+    <rect width="540" height="260" fill="#F4E8CB"/>
+    <path d="${PATH.map((p,i)=>`${i===0?'M':'L'}${p.x},${p.y}`).join(' ')}" fill="none" stroke="#264653" stroke-width="2" stroke-dasharray="4 4"/>
+    <circle cx="${s.rx}" cy="${s.ry}" r="${la}" fill="none" stroke="#FFD700" stroke-width="1.5" stroke-dasharray="2 2"/>
+    <line x1="${s.rx}" y1="${s.ry}" x2="${target.x}" y2="${target.y}" stroke="#E63946" stroke-width="2"/>
+    <circle cx="${target.x}" cy="${target.y}" r="6" fill="#FFD700" stroke="#264653" stroke-width="2"/>
+    <text x="${target.x+10}" y="${target.y-4}" font-size="11" font-weight="bold" fill="#FFD700">🥕</text>
+    <path d="${s.trail.map((p,i)=>`${i===0?'M':'L'}${p.x},${p.y}`).join(' ')}" fill="none" stroke="#40BF4A" stroke-width="2"/>
+    <g transform="translate(${s.rx},${s.ry})"><circle r="10" fill="#457B9D" stroke="#FFF" stroke-width="2"/><text y="4" text-anchor="middle" font-size="11">🐴</text></g>
+    <text x="20" y="240" font-size="11" fill="#264653" font-weight="bold">lookahead=${la} · short=wobble · long=cuts corners · Tesla Autopilot, kid-sized</text>
+  </svg>`;
+}
+MakerViz.create({mount:'#app',title:'🎯 Pure Pursuit',subtitle:'Robot chasing a carrot!',
+  vars:{lookahead:{label:'👁️ la',value:40,color:'#FFD700'}},
+  extras:[{kind:'slider',id:'lS',label:'Lookahead',min:15,max:120,value:40,step:5,onInput(v,s){s.lookahead=v;}}],
+  lines:['Find nearest path point within lookahead','Draw line from robot to that target','Steer toward target','Advance, repeat'],
+  phases:['find','aim','steer','advance'],onInit(s){s.rx=60;s.ry=140;s.lookahead=40;s.trail=[{x:60,y:140}];s.heading=0;},onReset(s){s.rx=60;s.ry=140;s.trail=[{x:60,y:140}];s.heading=0;},stage,
+  run(p,s,ui){const n=['find','aim','steer','advance'].indexOf(p)+1;ui.activeLine(n);
+    if(p==='advance'){
+      let target=PATH[PATH.length-1];
+      for(const pt of PATH){const d=Math.hypot(pt.x-s.rx,pt.y-s.ry);if(d>s.lookahead){target=pt;break;}}
+      const angle=Math.atan2(target.y-s.ry,target.x-s.rx);
+      s.rx+=Math.cos(angle)*4;s.ry+=Math.sin(angle)*4;
+      s.trail.push({x:s.rx,y:s.ry});if(s.trail.length>100)s.trail.shift();
+      if(s.rx>500){s.rx=60;s.ry=140;s.trail=[{x:60,y:140}];}
+    }}
+});
+</script></body></html>

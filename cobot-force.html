@@ -1,0 +1,28 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Cobot force limit</title><link rel="stylesheet" href="maker-viz.css"></head><body>
+<a class="mv-nav" href="index.html">← Back</a><div id="app"></div>
+<script src="maker-viz.js"></script><script>
+function stage(s){
+  const exceeded = s.contactForce > s.threshold;
+  return `<svg viewBox="0 0 540 260">
+    <rect width="540" height="260" fill="#F4E8CB"/>
+    <g transform="translate(80,60)">
+      <rect width="200" height="20" fill="#264653"/>
+      <rect x="180" y="20" width="20" height="120" fill="#264653"/>
+      <circle cx="190" cy="150" r="18" fill="${exceeded?'#E63946':'#457B9D'}" stroke="#FFD700" stroke-width="3"/>
+      <text x="190" y="155" text-anchor="middle" font-size="11" fill="#FFD700">FT</text>
+      <rect x="180" y="170" width="20" height="30" fill="#666"/>
+      <text x="190" y="215" text-anchor="middle" font-size="10" font-weight="bold" fill="#264653">wrist sensor</text>
+    </g>
+    <g transform="translate(320,130)"><text font-size="48">${exceeded?'🫸':'🫳'}</text><text y="35" text-anchor="middle" font-size="11" font-weight="bold" fill="#264653">human hand</text></g>
+    <text x="270" y="40" text-anchor="middle" font-size="13" font-weight="bold" fill="${exceeded?'#E63946':'#264653'}">contact force: ${s.contactForce}N / threshold ${s.threshold}N</text>
+    <text x="270" y="245" text-anchor="middle" font-size="11" font-weight="bold" fill="${exceeded?'#E63946':'#40BF4A'}">${exceeded?'🚨 STOP — exceeded ISO/TS 15066 limit':'🤝 safe cobot contact'}</text>
+  </svg>`;
+}
+MakerViz.create({mount:'#app',title:'🤝 Cobot Force Limit',subtitle:'Robot HR policy!',
+  vars:{force:{label:'💪 F',value:0,color:'#FF6B35'}},
+  extras:[{kind:'slider',id:'fS',label:'Contact force N',min:0,max:100,value:20,step:5,onInput(v,s){s.contactForce=v;}},{kind:'slider',id:'tS',label:'Threshold N',min:10,max:80,value:50,step:5,onInput(v,s){s.threshold=v;}}],
+  lines:['6-axis F/T sensor in wrist','Read force components continuously','Compare ||F|| to safety threshold','Exceed → stop instantly (ISO/TS 15066)'],
+  phases:['sense','magnitude','compare','stop'],onInit(s){s.contactForce=20;s.threshold=50;s.force=20;},onReset(s){s.contactForce=20;s.threshold=50;},stage,
+  run(p,s,ui){const n=['sense','magnitude','compare','stop'].indexOf(p)+1;ui.activeLine(n);ui.setVar('force',s.contactForce,{display:s.contactForce+'N',flash:true});}
+});
+</script></body></html>

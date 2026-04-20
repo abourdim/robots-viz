@@ -1,0 +1,38 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Stereo depth</title><link rel="stylesheet" href="maker-viz.css"></head><body>
+<a class="mv-nav" href="index.html">← Back</a><div id="app"></div>
+<script src="maker-viz.js"></script><script>
+function stage(s){
+  const disparity = 30 * (s.baseline/65) / Math.max(0.3, s.dist);
+  const depth = s.baseline / (disparity * 0.05 + 0.1);
+  return `<svg viewBox="0 0 540 260">
+    <rect width="540" height="260" fill="#F4E8CB"/>
+    <g transform="translate(60,50)">
+      <rect width="120" height="90" fill="#1A1B2E" stroke="#264653" stroke-width="2"/>
+      <text x="60" y="14" text-anchor="middle" font-size="10" font-weight="bold" fill="#FFD700">LEFT EYE</text>
+      <circle cx="${50 - disparity/2}" cy="55" r="8" fill="#E63946"/>
+    </g>
+    <g transform="translate(220,50)">
+      <rect width="120" height="90" fill="#1A1B2E" stroke="#264653" stroke-width="2"/>
+      <text x="60" y="14" text-anchor="middle" font-size="10" font-weight="bold" fill="#FFD700">RIGHT EYE</text>
+      <circle cx="${70 + disparity/2}" cy="55" r="8" fill="#E63946"/>
+    </g>
+    <g transform="translate(380,50)">
+      <rect width="120" height="90" fill="#0A0F1E" stroke="#264653" stroke-width="2"/>
+      <text x="60" y="14" text-anchor="middle" font-size="10" font-weight="bold" fill="#FFD700">DEPTH MAP</text>
+      <circle cx="60" cy="55" r="${24-s.dist*3}" fill="#FFF" opacity="${1/Math.max(0.5,s.dist)}"/>
+    </g>
+    <g transform="translate(30,170)">
+      <text font-size="12" font-weight="bold" fill="#264653">baseline: ${s.baseline}mm · target dist: ${s.dist.toFixed(1)}m · disparity: ${disparity.toFixed(1)}px</text>
+      <text y="22" font-size="11" fill="#264653">humans: 65mm · T-Rex: ~200mm · iPhone TrueDepth: ~25mm</text>
+      <text y="44" font-size="11" fill="${s.baseline<20?'#E63946':s.baseline>150?'#FFD700':'#40BF4A'}" font-weight="bold">${s.baseline<20?'⚠️ too close — flat world':s.baseline>150?'⚠️ too far — can\'t match features':'✅ good stereo baseline'}</text>
+    </g>
+  </svg>`;
+}
+MakerViz.create({mount:'#app',title:'👯 Stereo Depth',subtitle:'Why you have two eyes, nerd!',
+  vars:{baseline:{label:'📏 baseline',value:65,color:'#457B9D'},depth:{label:'📐 depth',value:0,color:'#E63946'}},
+  extras:[{kind:'slider',id:'bS',label:'Baseline (mm)',min:10,max:300,value:65,step:5,onInput(v,s){s.baseline=v;}},{kind:'slider',id:'dS',label:'Object dist (m)',min:0.3,max:5,value:1.5,step:0.1,onInput(v,s){s.dist=v;}}],
+  lines:['Left + right eye see slightly different views','Disparity = horizontal offset','Depth ∝ baseline / disparity','Reconstruct 3D scene'],
+  phases:['left','right','disparity','depth'],onInit(s){s.baseline=65;s.dist=1.5;},onReset(s){s.baseline=65;s.dist=1.5;},stage,
+  run(p,s,ui){const n=['left','right','disparity','depth'].indexOf(p)+1;ui.activeLine(n);if(p==='depth'){const d=s.baseline/(30*(s.baseline/65)/s.dist*0.05+0.1);s.depth=d;ui.setVar('depth',d,{display:d.toFixed(1)+'m',flash:true});}}
+});
+</script></body></html>

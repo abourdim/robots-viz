@@ -1,0 +1,33 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><title>ROS pub/sub</title><link rel="stylesheet" href="maker-viz.css"></head><body>
+<a class="mv-nav" href="index.html">← Back</a><div id="app"></div>
+<script src="maker-viz.js"></script><script>
+function stage(s){
+  return `<svg viewBox="0 0 540 260">
+    <rect width="540" height="260" fill="#F4E8CB"/>
+    <g transform="translate(40,100)">
+      <rect width="100" height="60" fill="#457B9D" stroke="#264653" stroke-width="2" rx="5"/>
+      <text x="50" y="26" text-anchor="middle" font-size="11" font-weight="bold" fill="#FFF">/camera</text>
+      <text x="50" y="44" text-anchor="middle" font-size="9" fill="#FFD700">pub image</text>
+    </g>
+    <g transform="translate(220,${s.brainAlive?100:100})">
+      <rect width="100" height="60" fill="${s.brainAlive?'#FFD700':'#555'}" stroke="#264653" stroke-width="2" rx="5"/>
+      <text x="50" y="26" text-anchor="middle" font-size="11" font-weight="bold" fill="#264653">${s.brainAlive?'/brain':'💀 dead'}</text>
+      <text x="50" y="44" text-anchor="middle" font-size="9" fill="#264653">sub+pub cmd</text>
+    </g>
+    <g transform="translate(400,100)">
+      <rect width="100" height="60" fill="#40BF4A" stroke="#264653" stroke-width="2" rx="5"/>
+      <text x="50" y="26" text-anchor="middle" font-size="11" font-weight="bold" fill="#FFF">/motor</text>
+      <text x="50" y="44" text-anchor="middle" font-size="9" fill="#FFD700">sub cmd</text>
+    </g>
+    <g transform="translate(${140 + (s.pkt*80)%260},125)"><rect x="-18" y="-10" width="36" height="20" fill="#FFF" stroke="#264653" stroke-width="2"/><text text-anchor="middle" font-size="10">📨</text></g>
+    <text x="270" y="230" font-size="11" text-anchor="middle" font-weight="bold" fill="#264653">📨 pub/sub: /camera → /brain → /motor · kill /brain → motors stop</text>
+  </svg>`;
+}
+MakerViz.create({mount:'#app',title:'📨 ROS Pub/Sub',subtitle:'The robot messaging app!',
+  vars:{packets:{label:'📨 pkts',value:0,color:'#FFD700'}},
+  extras:[{kind:'toggle',id:'bT',label:'/brain alive',value:true,onToggle(v,s){s.brainAlive=v;}}],
+  lines:['/camera publishes to "image" topic','/brain subscribes + computes + publishes "cmd"','/motor subscribes to "cmd"','Kill /brain → /motor never updates'],
+  phases:['publish','relay','subscribe','act'],onInit(s){s.brainAlive=true;s.packets=0;s.pkt=0;},onReset(s){s.brainAlive=true;s.packets=0;s.pkt=0;},stage,
+  run(p,s,ui){const n=['publish','relay','subscribe','act'].indexOf(p)+1;ui.activeLine(n);if(p==='act'&&s.brainAlive){s.packets++;s.pkt++;ui.setVar('packets',s.packets,{flash:true});}}
+});
+</script></body></html>

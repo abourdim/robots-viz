@@ -1,0 +1,23 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Token arbitration</title><link rel="stylesheet" href="maker-viz.css"></head><body>
+<a class="mv-nav" href="index.html">← Back</a><div id="app"></div>
+<script src="maker-viz.js"></script><script>
+function stage(s){
+  const token = s.token;
+  return `<svg viewBox="0 0 540 260">
+    <rect width="540" height="260" fill="#F4E8CB"/>
+    <rect x="230" y="100" width="80" height="80" fill="#DDD" stroke="#264653" stroke-width="2" stroke-dasharray="4 4"/>
+    <text x="270" y="145" text-anchor="middle" font-size="11" font-weight="bold" fill="#264653">crossing</text>
+    <g transform="translate(${token==='A'?280:100},140)"><rect x="-18" y="-12" width="36" height="24" fill="#E63946" stroke="#264653" stroke-width="2" rx="3"/><text text-anchor="middle" font-size="11" font-weight="bold" fill="#FFF">A</text></g>
+    <g transform="translate(${token==='B'?280:440},140)"><rect x="-18" y="-12" width="36" height="24" fill="#457B9D" stroke="#264653" stroke-width="2" rx="3"/><text text-anchor="middle" font-size="11" font-weight="bold" fill="#FFF">B</text></g>
+    <g transform="translate(270,40)"><circle r="18" fill="#FFD700" stroke="#264653" stroke-width="3"/><text y="4" text-anchor="middle" font-size="12" font-weight="bold" fill="#264653">🪙</text></g>
+    <line x1="270" y1="60" x2="${token==='A'?280:460}" y2="140" stroke="#FFD700" stroke-width="2"/>
+    <text x="270" y="235" text-anchor="middle" font-size="12" font-weight="bold" fill="#264653">🚦 token holder crosses · other waits · deadlock if both wait 😵</text>
+  </svg>`;
+}
+MakerViz.create({mount:'#app',title:'🚦 Token Arbitration',subtitle:'Polite robot intersection!',
+  vars:{token:{label:'🪙 token',value:'A',color:'#FFD700'}},
+  lines:['Both robots approach crossing','Token determines right-of-way','Holder proceeds, other yields','Deadlock if both ignore the token'],
+  phases:['approach','check','cross','pass'],onInit(s){s.token='A';s.t=0;},onReset(s){s.token='A';s.t=0;},stage,
+  run(p,s,ui){s.t++;const n=['approach','check','cross','pass'].indexOf(p)+1;ui.activeLine(n);if(p==='pass'){s.token=s.token==='A'?'B':'A';ui.setVar('token',s.token,{flash:true});}}
+});
+</script></body></html>

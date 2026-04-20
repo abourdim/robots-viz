@@ -1,0 +1,30 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Ackermann</title><link rel="stylesheet" href="maker-viz.css"></head><body>
+<a class="mv-nav" href="index.html">← Back</a><div id="app"></div>
+<script src="maker-viz.js"></script><script>
+function stage(s){
+  const L=80, W=50;
+  const ack = s.ack;
+  const innerA = s.steer;
+  const outerA = ack ? Math.atan(1/(1/Math.tan(s.steer*Math.PI/180) + W/L))*180/Math.PI : s.steer;
+  return `<svg viewBox="0 0 540 260">
+    <rect width="540" height="260" fill="#F4E8CB"/>
+    <g transform="translate(270,130)">
+      <rect x="-60" y="-35" width="120" height="70" fill="#E63946" stroke="#264653" stroke-width="2" rx="6"/>
+      <g transform="translate(40,-25) rotate(${innerA})"><rect x="-14" y="-4" width="28" height="8" fill="#264653"/></g>
+      <g transform="translate(40,25) rotate(${outerA})"><rect x="-14" y="-4" width="28" height="8" fill="#264653"/></g>
+      <rect x="-54" y="-29" width="28" height="8" fill="#264653"/>
+      <rect x="-54" y="21" width="28" height="8" fill="#264653"/>
+      <text x="0" y="5" text-anchor="middle" font-size="11" font-weight="bold" fill="#FFF">🏎️</text>
+    </g>
+    <text x="270" y="220" text-anchor="middle" font-size="12" font-weight="bold" fill="#264653">inner ${innerA}° · outer ${outerA.toFixed(1)}° · ${ack?'✅ Ackermann geometry':'⚠️ parallel = tires screech'}</text>
+    <text x="270" y="240" text-anchor="middle" font-size="11" fill="#264653">inner wheel turns more than outer (sharper radius)</text>
+  </svg>`;
+}
+MakerViz.create({mount:'#app',title:'🏎️ Ackermann Steering',subtitle:'Cars, but with real physics!',
+  vars:{inner:{label:'↩️ inner',value:0,color:'#E63946'},outer:{label:'↪️ outer',value:0,color:'#FFD700'}},
+  extras:[{kind:'slider',id:'sS',label:'Steer angle°',min:-35,max:35,value:20,step:5,onInput(v,s){s.steer=v;}},{kind:'toggle',id:'aT',label:'✅ Ackermann',value:true,onToggle(v,s){s.ack=v;}}],
+  lines:['Both wheels must orbit same center','Inner radius is SHORTER than outer','Therefore inner wheel turns MORE','Ackermann linkage does this automatically'],
+  phases:['geometry','inner','outer','check'],onInit(s){s.steer=20;s.ack=true;},onReset(s){s.steer=20;s.ack=true;},stage,
+  run(p,s,ui){const n=['geometry','inner','outer','check'].indexOf(p)+1;ui.activeLine(n);}
+});
+</script></body></html>

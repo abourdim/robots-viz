@@ -1,0 +1,29 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Mecanum</title><link rel="stylesheet" href="maker-viz.css"></head><body>
+<a class="mv-nav" href="index.html">← Back</a><div id="app"></div>
+<script src="maker-viz.js"></script><script>
+function stage(s){
+  const vx = (s.w1 + s.w2 + s.w3 + s.w4)/4;
+  const vy = (-s.w1 + s.w2 + s.w3 - s.w4)/4;
+  const wz = (-s.w1 + s.w2 - s.w3 + s.w4)/4;
+  s.x += vx*0.3; s.y -= vy*0.3; s.h += wz*0.02;
+  if(s.x<40)s.x=40;if(s.x>500)s.x=500;if(s.y<40)s.y=40;if(s.y>200)s.y=200;
+  s.trail.push({x:s.x,y:s.y});if(s.trail.length>80)s.trail.shift();
+  return `<svg viewBox="0 0 540 260">
+    <rect width="540" height="260" fill="#F4E8CB"/>
+    <path d="${s.trail.map((p,i)=>`${i===0?'M':'L'}${p.x},${p.y}`).join(' ')}" fill="none" stroke="#FF6B35" stroke-width="2"/>
+    <g transform="translate(${s.x},${s.y}) rotate(${s.h*180/Math.PI})">
+      <rect x="-30" y="-20" width="60" height="40" fill="#457B9D" stroke="#264653" stroke-width="2" rx="3"/>
+      ${[[-25,-18,45],[25,-18,-45],[-25,18,-45],[25,18,45]].map((w,i)=>{const spd=[s.w1,s.w2,s.w3,s.w4][i];return `<g transform="translate(${w[0]},${w[1]}) rotate(${w[2]})"><rect x="-9" y="-4" width="18" height="8" fill="${Math.abs(spd)>5?'#FFD700':'#888'}" stroke="#264653" stroke-width="1"/></g>`;}).join('')}
+    </g>
+    <text x="20" y="235" font-size="11" fill="#264653" font-weight="bold">vx=${vx.toFixed(1)} vy=${vy.toFixed(1)} ωz=${wz.toFixed(2)} · all 4 independent → any direction!</text>
+    <text x="20" y="252" font-size="10" fill="#264653">🦀 crab-walking supermarket trolley · rollers at 45° do the magic</text>
+  </svg>`;
+}
+MakerViz.create({mount:'#app',title:'🎡 Mecanum Wheel',subtitle:'Crab-walking trolley!',
+  vars:{vx:{label:'➡️ vx',value:0,color:'#FFD700'},vy:{label:'⬆️ vy',value:0,color:'#FF6B35'}},
+  extras:[{kind:'slider',id:'w1',label:'FL',min:-100,max:100,value:30,step:10,onInput(v,s){s.w1=v;}},{kind:'slider',id:'w2',label:'FR',min:-100,max:100,value:30,step:10,onInput(v,s){s.w2=v;}},{kind:'slider',id:'w3',label:'RL',min:-100,max:100,value:30,step:10,onInput(v,s){s.w3=v;}},{kind:'slider',id:'w4',label:'RR',min:-100,max:100,value:30,step:10,onInput(v,s){s.w4=v;}}],
+  lines:['4 wheels with rollers at 45°','Each wheel contributes x, y, rotation','Sum → any direction without turning','Price: expensive wheels break often'],
+  phases:['combine','sum','move','pay'],onInit(s){s.x=270;s.y=130;s.h=0;s.w1=30;s.w2=30;s.w3=30;s.w4=30;s.trail=[];},onReset(s){s.x=270;s.y=130;s.h=0;s.w1=30;s.w2=30;s.w3=30;s.w4=30;s.trail=[];},stage,
+  run(p,s,ui){const n=['combine','sum','move','pay'].indexOf(p)+1;ui.activeLine(n);}
+});
+</script></body></html>

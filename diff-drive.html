@@ -1,0 +1,37 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Differential drive</title><link rel="stylesheet" href="maker-viz.css"></head><body>
+<a class="mv-nav" href="index.html">← Back</a><div id="app"></div>
+<script src="maker-viz.js"></script><script>
+function stage(s){
+  const v = (s.vL + s.vR)/2;
+  const w = (s.vR - s.vL)/30;
+  s.heading += w * 0.1;
+  s.x += Math.cos(s.heading) * v * 0.1;
+  s.y += Math.sin(s.heading) * v * 0.1;
+  if(s.x<20)s.x=20;if(s.x>520)s.x=520;if(s.y<20)s.y=20;if(s.y>200)s.y=200;
+  s.trail.push({x:s.x,y:s.y});if(s.trail.length>150)s.trail.shift();
+  const trailPath = s.trail.map((p,i)=>`${i===0?'M':'L'}${p.x},${p.y}`).join(' ');
+  const R = w !== 0 ? (v/w).toFixed(0) : '∞';
+  return `<svg viewBox="0 0 540 260">
+    <rect width="540" height="260" fill="#A1662F"/>
+    <rect x="0" y="0" width="540" height="260" fill="#FFF" opacity="0.05"/>
+    <path d="${trailPath}" fill="none" stroke="#FFD700" stroke-width="2" opacity="0.7"/>
+    <g transform="translate(${s.x},${s.y}) rotate(${s.heading*180/Math.PI})">
+      <rect x="-18" y="-12" width="36" height="24" fill="#E63946" stroke="#264653" stroke-width="2" rx="3"/>
+      <rect x="-22" y="-14" width="4" height="8" fill="#264653"/>
+      <rect x="-22" y="6" width="4" height="8" fill="#264653"/>
+      <rect x="18" y="-14" width="4" height="8" fill="#264653"/>
+      <rect x="18" y="6" width="4" height="8" fill="#264653"/>
+      <circle cx="10" cy="0" r="3" fill="#FFD700"/>
+    </g>
+    <text x="20" y="235" font-size="12" font-weight="bold" fill="#FFF">L=${s.vL}% R=${s.vR}% · v=${v.toFixed(1)} ω=${w.toFixed(2)} · turn radius=${R}</text>
+    <text x="20" y="250" font-size="10" fill="#FFD700">same speed → straight · opposite → spin in place · one zero → arc</text>
+  </svg>`;
+}
+MakerViz.create({mount:'#app',title:'🛞 Differential Drive',subtitle:'Tank controls for robots!',
+  vars:{v:{label:'🏃 v',value:0,color:'#FFD700'},w:{label:'🔄 ω',value:0,color:'#E63946'}},
+  extras:[{kind:'slider',id:'lS',label:'Left wheel %',min:-100,max:100,value:30,step:10,onInput(v,s){s.vL=v;}},{kind:'slider',id:'rS',label:'Right wheel %',min:-100,max:100,value:30,step:10,onInput(v,s){s.vR=v;}}],
+  lines:['v = (vL + vR) / 2 (forward speed)','ω = (vR - vL) / baseline (turn rate)','Integrate over dt → new position','Same speeds → straight; opposite → spin'],
+  phases:['avg','diff','integrate','move'],onInit(s){s.x=100;s.y=130;s.heading=0;s.vL=30;s.vR=30;s.trail=[];},onReset(s){s.x=100;s.y=130;s.heading=0;s.vL=30;s.vR=30;s.trail=[];},stage,
+  run(p,s,ui){const n=['avg','diff','integrate','move'].indexOf(p)+1;ui.activeLine(n);const v=(s.vL+s.vR)/2;const w=(s.vR-s.vL)/30;ui.setVar('v',v,{display:v.toFixed(1),flash:true});ui.setVar('w',w,{display:w.toFixed(2)});}
+});
+</script></body></html>

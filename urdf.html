@@ -1,0 +1,37 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><title>URDF viewer</title><link rel="stylesheet" href="maker-viz.css"></head><body>
+<a class="mv-nav" href="index.html">← Back</a><div id="app"></div>
+<script src="maker-viz.js"></script><script>
+function stage(s){
+  return `<svg viewBox="0 0 540 260">
+    <rect width="540" height="260" fill="#F4E8CB"/>
+    <g transform="translate(80,50)">
+      <rect width="120" height="20" fill="#264653"/><text x="60" y="15" text-anchor="middle" font-size="10" font-weight="bold" fill="#FFF">base_link</text>
+      <line x1="60" y1="20" x2="60" y2="50" stroke="#264653" stroke-width="2"/>
+      <rect x="10" y="50" width="100" height="20" fill="#E63946"/><text x="60" y="65" text-anchor="middle" font-size="10" font-weight="bold" fill="#FFF">shoulder</text>
+      <line x1="60" y1="70" x2="60" y2="100" stroke="#264653" stroke-width="2"/>
+      <text x="75" y="85" font-size="10" fill="#FF6B35" font-weight="bold">joint1 (${s.j1}°)</text>
+      <rect x="20" y="100" width="80" height="18" fill="#FFD700"/><text x="60" y="114" text-anchor="middle" font-size="10" font-weight="bold" fill="#264653">upper_arm</text>
+      <line x1="60" y1="118" x2="60" y2="148" stroke="#264653" stroke-width="2"/>
+      <text x="75" y="135" font-size="10" fill="#FF6B35" font-weight="bold">joint2 (${s.j2}°)</text>
+      <rect x="25" y="148" width="70" height="16" fill="#40BF4A"/><text x="60" y="161" text-anchor="middle" font-size="10" font-weight="bold" fill="#FFF">forearm</text>
+    </g>
+    <g transform="translate(340,100)">
+      <text font-size="11" fill="#264653" font-weight="bold">URDF (excerpt):</text>
+      <text y="20" font-size="9" fill="#264653" font-family="monospace">&lt;joint name="joint1"&gt;</text>
+      <text y="34" font-size="9" fill="#264653" font-family="monospace">  parent link="base_link"/</text>
+      <text y="48" font-size="9" fill="#264653" font-family="monospace">  child link="upper_arm"/</text>
+      <text y="62" font-size="9" fill="#264653" font-family="monospace">  type="revolute"</text>
+      <text y="76" font-size="9" fill="#264653" font-family="monospace">  axis="0 0 1"</text>
+      <text y="90" font-size="9" fill="#264653" font-family="monospace">&lt;/joint&gt;</text>
+    </g>
+    <text x="270" y="245" text-anchor="middle" font-size="11" fill="#264653" font-weight="bold">🌳 URDF = links (boxes) + joints (arrows) — every modern robot spec</text>
+  </svg>`;
+}
+MakerViz.create({mount:'#app',title:'🌳 URDF Tree Viewer',subtitle:'Robot family tree, literally!',
+  vars:{j1:{label:'j1°',value:0,color:'#FF6B35'},j2:{label:'j2°',value:0,color:'#FFD700'}},
+  extras:[{kind:'slider',id:'j1',label:'Joint 1°',min:-90,max:90,value:0,step:5,onInput(v,s){s.j1=v;}},{kind:'slider',id:'j2',label:'Joint 2°',min:-90,max:90,value:0,step:5,onInput(v,s){s.j2=v;}}],
+  lines:['Parse URDF XML','Build link-joint tree','Each joint has type + axis','Move joint → whole subtree rotates'],
+  phases:['parse','tree','axis','subtree'],onInit(s){s.j1=0;s.j2=0;},onReset(s){s.j1=0;s.j2=0;},stage,
+  run(p,s,ui){const n=['parse','tree','axis','subtree'].indexOf(p)+1;ui.activeLine(n);}
+});
+</script></body></html>

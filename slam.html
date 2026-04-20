@@ -1,0 +1,29 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><title>SLAM</title><link rel="stylesheet" href="maker-viz.css"></head><body>
+<a class="mv-nav" href="index.html">← Back</a><div id="app"></div>
+<script src="maker-viz.js"></script><script>
+function stage(s){
+  const closed = s.loopClosed;
+  return `<svg viewBox="0 0 540 260">
+    <rect width="540" height="260" fill="#F4E8CB"/>
+    <path d="${s.truth.map((p,i)=>`${i===0?'M':'L'}${p.x},${p.y}`).join(' ')}" fill="none" stroke="#40BF4A" stroke-width="2"/>
+    <path d="${s.est.map((p,i)=>`${i===0?'M':'L'}${p.x},${p.y}`).join(' ')}" fill="none" stroke="${closed?'#FFD700':'#E63946'}" stroke-width="3"/>
+    <g transform="translate(${s.est.length?s.est[s.est.length-1].x:50},${s.est.length?s.est[s.est.length-1].y:130})">
+      <circle r="10" fill="#457B9D" stroke="#FFF" stroke-width="2"/>
+      <text y="4" text-anchor="middle" font-size="11" fill="#FFD700">🤖</text>
+    </g>
+    <text x="20" y="30" font-size="11" fill="#40BF4A" font-weight="bold">— truth path</text>
+    <text x="20" y="48" font-size="11" fill="${closed?'#FFD700':'#E63946'}" font-weight="bold">— estimate (drifts...)</text>
+    ${closed?'<text x="270" y="30" text-anchor="middle" font-size="18" font-weight="bold" fill="#40BF4A">🔄 LOOP CLOSED — boing!</text>':''}
+    <text x="20" y="250" font-size="11" fill="#264653" font-weight="bold">robot maps while driving. visit same place twice → snap error to zero.</text>
+  </svg>`;
+}
+MakerViz.create({mount:'#app',title:'🗺️ SLAM-lite',subtitle:'Maps itself while lost — with loop closure boing!',
+  vars:{drift:{label:'📏 drift',value:0,color:'#E63946'},closed:{label:'🔄 loop',value:'no',color:'#40BF4A'}},
+  lines:['Drive + measure odometry','Build map of landmarks on the fly','Recognize previously-seen place','Loop closure → re-jigger map, error → 0'],
+  phases:['drive','map','recognize','close'],onInit(s){s.truth=[];s.est=[];s.angle=0;s.t=0;s.loopClosed=false;for(let i=0;i<200;i++){const a=i*Math.PI*2/200;s.truth.push({x:270+Math.cos(a)*150,y:130+Math.sin(a)*80});s.est.push({x:270+Math.cos(a)*150+i*0.8,y:130+Math.sin(a)*80+i*0.3});}},
+  onReset(s){s.loopClosed=false;s.t=0;},stage,
+  run(p,s,ui){const n=['drive','map','recognize','close'].indexOf(p)+1;ui.activeLine(n);
+    if(p==='close'){s.loopClosed=true;s.est=s.truth.map(p=>({...p}));ui.setVar('closed','YES',{display:'YES',flash:true});ui.setVar('drift',0,{display:'0m'});ui.narrate('🔔 loop closed — error snapped!');}
+    else if(p==='drive'){const d=Math.abs(s.est[s.est.length-1].x-s.truth[s.truth.length-1].x);ui.setVar('drift',d,{display:d.toFixed(1)+'m'});}}
+});
+</script></body></html>

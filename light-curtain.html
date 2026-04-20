@@ -1,0 +1,27 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Light curtain</title><link rel="stylesheet" href="maker-viz.css"></head><body>
+<a class="mv-nav" href="index.html">← Back</a><div id="app"></div>
+<script src="maker-viz.js"></script><script>
+function stage(s){
+  const broken = s.catX !== null;
+  return `<svg viewBox="0 0 540 260">
+    <rect width="540" height="260" fill="#F4E8CB"/>
+    <rect x="80" y="60" width="16" height="160" fill="#264653"/>
+    <rect x="180" y="60" width="16" height="160" fill="#264653"/>
+    ${Array.from({length:8},(_,i)=>{const y=80+i*18;const br=broken && Math.abs(s.catX-138)<40 && Math.abs(s.catY-y)<18;return `<line x1="96" y1="${y}" x2="180" y2="${y}" stroke="${br?'#E63946':'#FFD700'}" stroke-width="${br?1:2}" stroke-dasharray="${br?'5 5':'none'}"/>`;}).join('')}
+    ${broken?`<g transform="translate(${s.catX},${s.catY})"><text font-size="24">🐱</text></g>`:''}
+    <g transform="translate(300,100)">
+      <rect width="160" height="100" fill="${broken?'#DDD':'#457B9D'}" stroke="#264653" stroke-width="3" rx="5"/>
+      <text x="80" y="50" text-anchor="middle" font-size="14" font-weight="bold" fill="${broken?'#E63946':'#FFF'}">${broken?'🛑 E-STOPPED':'🦾 running'}</text>
+      <text x="80" y="75" text-anchor="middle" font-size="10" fill="${broken?'#E63946':'#FFD700'}">robot cell</text>
+    </g>
+    <text x="270" y="240" text-anchor="middle" font-size="11" font-weight="bold" fill="#264653">🛡️ 8 IR beams · any broken → safety chain trips (ISO 13849)</text>
+  </svg>`;
+}
+MakerViz.create({mount:'#app',title:'🛡️ Light Curtain',subtitle:'Don\'t reach in the robot cage!',
+  vars:{safe:{label:'🛡️ safe',value:'yes',color:'#40BF4A'}},
+  extras:[{kind:'toggle',id:'cT',label:'🐱 Cat intrudes',value:false,onToggle(v,s){s.catX=v?138:null;s.catY=140;}}],
+  lines:['8 IR beams across cell opening','All beams unbroken → safe state','Any break → safety chain opens','Motors de-energize instantly'],
+  phases:['beams','check','break','stop'],onInit(s){s.catX=null;s.catY=140;},onReset(s){s.catX=null;},stage,
+  run(p,s,ui){const n=['beams','check','break','stop'].indexOf(p)+1;ui.activeLine(n);ui.setVar('safe',s.catX?'BROKEN':'yes',{display:s.catX?'BROKEN':'yes',flash:true});}
+});
+</script></body></html>

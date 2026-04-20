@@ -1,0 +1,25 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Tolerance & fits</title><link rel="stylesheet" href="maker-viz.css"></head><body>
+<a class="mv-nav" href="index.html">← Back</a><div id="app"></div>
+<script src="maker-viz.js"></script><script>
+function stage(s){
+  const c = s.clearance;
+  const fit = c < -30 ? 'interference (press-fit)' : c < 0 ? 'transition' : c < 40 ? 'close' : 'loose (sloppy)';
+  return `<svg viewBox="0 0 540 260">
+    <rect width="540" height="260" fill="#F4E8CB"/>
+    <g transform="translate(170,100)">
+      <rect width="200" height="80" fill="#DDD" stroke="#264653" stroke-width="3"/>
+      <rect x="${50 - (c>0?c/2:0)}" y="${10 - (c>0?c/2:0)}" width="${100+c}" height="${60+c}" fill="#E63946" stroke="#264653" stroke-width="2"/>
+      <text x="100" y="105" text-anchor="middle" font-size="11" font-weight="bold" fill="#264653">hole · shaft · clearance ${c}µm</text>
+    </g>
+    <text x="270" y="220" text-anchor="middle" font-size="12" font-weight="bold" fill="#264653">fit: ${fit}</text>
+    <text x="270" y="240" text-anchor="middle" font-size="11" fill="#264653">🧱 Lego uses ~20µm interference · bearings: H7/g6 · pressed pins: H7/p6</text>
+  </svg>`;
+}
+MakerViz.create({mount:'#app',title:'📐 Tolerance & Fits',subtitle:'Why Lego snaps!',
+  vars:{fit:{label:'🔧 fit',value:'close',color:'#FFD700'}},
+  extras:[{kind:'slider',id:'cS',label:'Clearance µm',min:-50,max:200,value:20,step:5,onInput(v,s){s.clearance=v;}}],
+  lines:['Shaft diameter vs hole diameter','Interference: shaft > hole (press-fit)','Clearance: shaft < hole (slide)','ISO tables codify this as H7/g6 etc.'],
+  phases:['diameter','sign','regime','ISO'],onInit(s){s.clearance=20;},onReset(s){s.clearance=20;},stage,
+  run(p,s,ui){const n=['diameter','sign','regime','ISO'].indexOf(p)+1;ui.activeLine(n);ui.setVar('fit',s.clearance<0?'press':s.clearance<40?'close':'loose',{display:s.clearance<0?'press':s.clearance<40?'close':'loose'});}
+});
+</script></body></html>

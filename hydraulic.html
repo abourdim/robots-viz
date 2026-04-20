@@ -1,0 +1,34 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Hydraulic arm</title><link rel="stylesheet" href="maker-viz.css"></head><body>
+<a class="mv-nav" href="index.html">← Back</a><div id="app"></div>
+<script src="maker-viz.js"></script><script>
+function stage(s){
+  const extend = s.pressure * 0.8;
+  const force = s.pressure * s.area / 10;
+  const speed = 10 / s.area;
+  return `<svg viewBox="0 0 540 260">
+    <rect width="540" height="260" fill="#F4E8CB"/>
+    <g transform="translate(120,90)">
+      <rect width="180" height="50" fill="#666" stroke="#264653" stroke-width="3"/>
+      <rect x="4" y="5" width="${extend}" height="40" fill="#87CEEB"/>
+      <rect x="${extend}" y="5" width="14" height="40" fill="#264653"/>
+      <rect x="${extend+14}" y="15" width="150" height="20" fill="#666"/>
+      <text x="90" y="30" text-anchor="middle" font-size="11" font-weight="bold" fill="#FFF">cylinder d=${Math.sqrt(s.area).toFixed(1)}cm</text>
+    </g>
+    <g transform="translate(${120+extend+14+150},90)">
+      <rect width="50" height="50" fill="#A1662F"/>
+      <text x="25" y="30" text-anchor="middle" font-size="14">🏗️</text>
+    </g>
+    <g transform="translate(30,170)">
+      <text font-size="12" font-weight="bold" fill="#264653">pressure: ${s.pressure} bar · area: ${s.area} cm² · force: ${force.toFixed(0)} N</text>
+      <text y="22" font-size="11" fill="#264653">speed: ${speed.toFixed(1)} units · 🦕 huge force + slow speed = hydraulic signature</text>
+    </g>
+  </svg>`;
+}
+MakerViz.create({mount:'#app',title:'💧 Hydraulic Arm',subtitle:'Caterpillar physics!',
+  vars:{force:{label:'💪 F',value:0,color:'#E63946'}},
+  extras:[{kind:'slider',id:'pS',label:'Pressure (bar)',min:5,max:200,value:50,step:5,onInput(v,s){s.pressure=v;}},{kind:'slider',id:'aS',label:'Piston area cm²',min:5,max:60,value:20,step:1,onInput(v,s){s.area=v;}}],
+  lines:['Pump pressurizes fluid','Fluid enters cylinder','Piston: F = P × A (huge force)','Speed = flow rate / area (slow)'],
+  phases:['pump','flow','force','speed'],onInit(s){s.pressure=50;s.area=20;s.force=0;},onReset(s){s.pressure=50;s.area=20;},stage,
+  run(p,s,ui){const n=['pump','flow','force','speed'].indexOf(p)+1;ui.activeLine(n);const f=s.pressure*s.area/10;ui.setVar('force',f,{display:f.toFixed(0)+'N',flash:true});}
+});
+</script></body></html>

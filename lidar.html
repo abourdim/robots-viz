@@ -1,0 +1,37 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Lidar scan</title><link rel="stylesheet" href="maker-viz.css"></head><body>
+<a class="mv-nav" href="index.html">← Back</a><div id="app"></div>
+<script src="maker-viz.js"></script><script>
+function stage(s){
+  const cx = 270, cy = 140;
+  const wallDist = a => {
+    // 4 walls
+    const d1 = Math.abs(Math.cos(a)) > 0.001 ? 120 / Math.abs(Math.cos(a)) : 9999;
+    const d2 = Math.abs(Math.sin(a)) > 0.001 ? 80 / Math.abs(Math.sin(a)) : 9999;
+    let d = Math.min(d1, d2);
+    if (s.fog) d *= (1 + (Math.random()-0.5)*0.3);
+    return d;
+  };
+  const rays = Array.from({length:60},(_,i)=>{
+    const a = s.angle + i*Math.PI*2/60;
+    const d = wallDist(a);
+    const x = cx + Math.cos(a)*d, y = cy + Math.sin(a)*d;
+    return `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="#FFD700" stroke-width="1" opacity="0.3"/><circle cx="${x}" cy="${y}" r="2" fill="#40BF4A"/>`;
+  }).join('');
+  const beamA = s.angle;
+  return `<svg viewBox="0 0 540 260">
+    <rect width="540" height="260" fill="#1A1B2E"/>
+    <rect x="150" y="60" width="240" height="160" fill="none" stroke="#666" stroke-width="2"/>
+    ${rays}
+    <line x1="${cx}" y1="${cy}" x2="${cx + Math.cos(beamA)*100}" y2="${cy + Math.sin(beamA)*100}" stroke="#E63946" stroke-width="3"/>
+    <circle cx="${cx}" cy="${cy}" r="10" fill="#FF6B35" stroke="#FFF" stroke-width="2"/>
+    <text x="270" y="245" text-anchor="middle" font-size="11" fill="#FFD700" font-weight="bold">${s.fog?'🌫️ fog — returns scattered (why Waymo hates rain)':'🎯 rotating laser paints 360° polar map'}</text>
+  </svg>`;
+}
+MakerViz.create({mount:'#app',title:'🎯 Lidar Scan',subtitle:'Bat echolocation, but laser!',
+  vars:{angle:{label:'🔄 angle',value:0,color:'#FF6B35'}},
+  extras:[{kind:'toggle',id:'fT',label:'🌫️ Fog',value:false,onToggle(v,s){s.fog=v;}}],
+  lines:['Beam emitted at angle θ','Reflection returns → time-of-flight','Convert to distance r','Plot (θ, r) in polar — walls appear'],
+  phases:['emit','reflect','compute','plot'],onInit(s){s.angle=0;s.fog=false;},onReset(s){s.angle=0;s.fog=false;},stage,
+  run(p,s,ui){const n=['emit','reflect','compute','plot'].indexOf(p)+1;ui.activeLine(n);s.angle+=0.3;if(s.angle>Math.PI*2)s.angle=0;}
+});
+</script></body></html>

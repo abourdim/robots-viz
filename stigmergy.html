@@ -1,0 +1,43 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Stigmergy</title><link rel="stylesheet" href="maker-viz.css"></head><body>
+<a class="mv-nav" href="index.html">← Back</a><div id="app"></div>
+<script src="maker-viz.js"></script><script>
+const W=40,H=16;
+function stage(s){
+  let cells='';
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+    const ph=s.pher[y*W+x]||0;
+    if(ph>0.05)cells+=`<rect x="${20+x*12}" y="${20+y*12}" width="12" height="12" fill="#FFD700" opacity="${Math.min(0.9,ph)}"/>`;
+  }
+  return `<svg viewBox="0 0 540 260">
+    <rect width="540" height="260" fill="#2D1B0F"/>
+    ${cells}
+    <circle cx="30" cy="${20+s.nestY*12}" r="9" fill="#87CEEB"/>
+    <text x="30" y="${24+s.nestY*12}" text-anchor="middle" font-size="10" fill="#264653">🏠</text>
+    <circle cx="490" cy="${20+s.foodY*12}" r="9" fill="#FFD700"/>
+    <text x="490" y="${24+s.foodY*12}" text-anchor="middle" font-size="10">🍯</text>
+    ${s.ants.map(a=>`<circle cx="${20+a.x*12+6}" cy="${20+a.y*12+6}" r="3" fill="${a.hasFood?'#E63946':'#111'}"/>`).join('')}
+    <text x="20" y="250" font-size="11" fill="#FFD700" font-weight="bold">🐜 pheromone trails emerge · shortest path wins · Deborah Gordon waves</text>
+  </svg>`;
+}
+MakerViz.create({mount:'#app',title:'🐜 Stigmergy',subtitle:'Ants are smarter than PhDs!',
+  vars:{trips:{label:'🎒 trips',value:0,color:'#FFD700'}},
+  lines:['Ant wanders randomly, biased by pheromone','Finds food → lays trail on return','Other ants follow & reinforce','Evaporation removes dead-end trails'],
+  phases:['wander','find','lay','evaporate'],onInit(s){
+    s.pher=new Array(W*H).fill(0);
+    s.ants=Array.from({length:25},()=>({x:2,y:8,hasFood:false,dx:Math.random()*2-1,dy:Math.random()*2-1}));
+    s.nestY=8;s.foodY=3;s.trips=0;
+  },onReset(s){s.pher=new Array(W*H).fill(0);s.ants.forEach(a=>{a.x=2;a.y=8;a.hasFood=false;});s.trips=0;},stage,
+  run(p,s,ui){const n=['wander','find','lay','evaporate'].indexOf(p)+1;ui.activeLine(n);
+    for(const a of s.ants){
+      a.x+=a.dx+(Math.random()-0.5)*0.3;a.y+=a.dy+(Math.random()-0.5)*0.3;
+      if(a.x<0){a.x=0;a.dx*=-1;}if(a.x>=W){a.x=W-1;a.dx*=-1;}
+      if(a.y<0){a.y=0;a.dy*=-1;}if(a.y>=H){a.y=H-1;a.dy*=-1;}
+      const ix=Math.floor(a.x),iy=Math.floor(a.y);
+      if(a.hasFood){s.pher[iy*W+ix]=Math.min(1,s.pher[iy*W+ix]+0.1);}
+      if(Math.abs(ix-W+2)<2&&Math.abs(iy-s.foodY)<2){a.hasFood=true;a.dx=-1;}
+      if(Math.abs(ix-2)<2&&Math.abs(iy-s.nestY)<2&&a.hasFood){a.hasFood=false;a.dx=1;s.trips++;ui.setVar('trips',s.trips,{});}
+    }
+    if(p==='evaporate')for(let i=0;i<s.pher.length;i++)s.pher[i]*=0.99;
+  }
+});
+</script></body></html>

@@ -1,0 +1,39 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><title>HSV vs RGB</title><link rel="stylesheet" href="maker-viz.css"></head><body>
+<a class="mv-nav" href="index.html">← Back</a><div id="app"></div>
+<script src="maker-viz.js"></script><script>
+function stage(s){
+  const light = s.light;
+  const r = Math.round(220 * light/100);
+  const g = Math.round(40 * light/100);
+  const b = Math.round(40 * light/100);
+  const h = 0; // red always stays red in HSV
+  return `<svg viewBox="0 0 540 260">
+    <rect width="540" height="260" fill="${light>70?'#FFF9E0':light>30?'#F4E8CB':'#2A2A3A'}"/>
+    <g transform="translate(120,90)">
+      <circle r="40" fill="rgb(${r},${g},${b})" stroke="#264653" stroke-width="3"/>
+      <text y="60" text-anchor="middle" font-size="12" font-weight="bold" fill="${light>50?'#264653':'#FFF'}">🎈 balloon</text>
+    </g>
+    <g transform="translate(240,60)">
+      <text font-size="11" font-weight="bold" fill="${light>50?'#264653':'#FFF'}">RGB reading:</text>
+      <rect y="10" width="50" height="20" fill="#E63946"/><text x="60" y="24" font-size="11" fill="${light>50?'#264653':'#FFF'}" font-family="monospace">R=${r}</text>
+      <rect y="35" width="50" height="20" fill="#40BF4A"/><text x="60" y="49" font-size="11" fill="${light>50?'#264653':'#FFF'}" font-family="monospace">G=${g}</text>
+      <rect y="60" width="50" height="20" fill="#457B9D"/><text x="60" y="74" font-size="11" fill="${light>50?'#264653':'#FFF'}" font-family="monospace">B=${b}</text>
+    </g>
+    <g transform="translate(380,60)">
+      <text font-size="11" font-weight="bold" fill="${light>50?'#264653':'#FFF'}">HSV reading:</text>
+      <text x="0" y="24" font-size="11" font-family="monospace" fill="${light>50?'#264653':'#FFF'}">H=0° (red!)</text>
+      <text x="0" y="49" font-size="11" font-family="monospace" fill="${light>50?'#264653':'#FFF'}">S=82%</text>
+      <text x="0" y="74" font-size="11" font-family="monospace" fill="${light>50?'#264653':'#FFF'}">V=${light}%</text>
+    </g>
+    <text x="270" y="220" text-anchor="middle" font-size="12" font-weight="bold" fill="#E63946">RGB wanders with lighting · HSV\'s H channel stays rock-solid!</text>
+    <text x="270" y="240" text-anchor="middle" font-size="11" fill="${light>50?'#264653':'#FFF'}">→ robots filter in HSV for "find the red ball"</text>
+  </svg>`;
+}
+MakerViz.create({mount:'#app',title:'🌈 HSV vs RGB',subtitle:'Why robots hate rainbows!',
+  vars:{H:{label:'🎨 H',value:0,color:'#E63946'},V:{label:'💡 V',value:100,color:'#FFD700'}},
+  extras:[{kind:'slider',id:'lS',label:'Lighting %',min:10,max:100,value:80,step:5,onInput(v,s){s.light=v;}}],
+  lines:['Same red balloon, different lighting','RGB values shift wildly with brightness','HSV: H stays at ~0° for red','Robots threshold in H for stable color detection'],
+  phases:['same','rgb','hsv','threshold'],onInit(s){s.light=80;s.H=0;s.V=80;},onReset(s){s.light=80;},stage,
+  run(p,s,ui){const n=['same','rgb','hsv','threshold'].indexOf(p)+1;ui.activeLine(n);ui.setVar('V',s.light,{display:s.light+'%',flash:true});}
+});
+</script></body></html>

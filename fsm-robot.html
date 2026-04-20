@@ -1,0 +1,34 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Robot FSM</title><link rel="stylesheet" href="maker-viz.css"></head><body>
+<a class="mv-nav" href="index.html">← Back</a><div id="app"></div>
+<script src="maker-viz.js"></script><script>
+const ST = [
+  {id:'PATROL',x:100,y:80,emoji:'🔎',color:'#A8DADC'},
+  {id:'SEEK',x:280,y:80,emoji:'🎯',color:'#FFD700'},
+  {id:'GRAB',x:440,y:80,emoji:'🤏',color:'#FF6B35'},
+  {id:'DELIVER',x:440,y:200,emoji:'📦',color:'#40BF4A'},
+  {id:'CHARGE',x:100,y:200,emoji:'🔌',color:'#E63946'}
+];
+function stage(s){
+  return `<svg viewBox="0 0 540 260">
+    <rect width="540" height="260" fill="#F4E8CB"/>
+    ${ST.map(st=>{const a=s.state===st.id;return `<g transform="translate(${st.x},${st.y})"><circle r="${a?34:28}" fill="${st.color}" stroke="${a?'#FF6B35':'#264653'}" stroke-width="${a?5:2}"/><text y="-2" text-anchor="middle" font-size="18">${st.emoji}</text><text y="14" text-anchor="middle" font-size="9" font-weight="bold" fill="#264653">${st.id}</text></g>`;}).join('')}
+    <text x="270" y="245" text-anchor="middle" font-size="11" font-weight="bold" fill="#264653">🕹️ Pac-Man but with a Kuka: PATROL → SEEK → GRAB → DELIVER → CHARGE 🔁</text>
+  </svg>`;
+}
+MakerViz.create({mount:'#app',title:'🔁 Robot FSM',subtitle:'Pac-Man, but Kuka!',
+  vars:{state:{label:'🧠 state',value:'PATROL',color:'#FF6B35'}},
+  extras:[{kind:'toggle',id:'tT',label:'🎯 Target seen',value:false,onToggle(v,s){s.targetSeen=v;}},{kind:'toggle',id:'hT',label:'🤏 Holding',value:false,onToggle(v,s){s.holding=v;}},{kind:'toggle',id:'bT',label:'🔋 Low batt',value:false,onToggle(v,s){s.lowBatt=v;}}],
+  lines:['PATROL: wander until target seen → SEEK','SEEK → GRAB when reached','GRAB → DELIVER when holding','DELIVER or any → CHARGE if battery low'],
+  phases:['sense','transition','update','act'],onInit(s){s.state='PATROL';s.targetSeen=false;s.holding=false;s.lowBatt=false;},onReset(s){s.state='PATROL';s.targetSeen=false;s.holding=false;s.lowBatt=false;},stage,
+  run(p,s,ui){const n=['sense','transition','update','act'].indexOf(p)+1;ui.activeLine(n);
+    if(p==='transition'){
+      if(s.lowBatt&&s.state!=='CHARGE'){s.state='CHARGE';}
+      else if(s.state==='PATROL'&&s.targetSeen){s.state='SEEK';}
+      else if(s.state==='SEEK'&&s.holding){s.state='GRAB';}
+      else if(s.state==='GRAB'){s.state='DELIVER';}
+      else if(s.state==='DELIVER'&&!s.holding){s.state='PATROL';}
+      else if(s.state==='CHARGE'&&!s.lowBatt){s.state='PATROL';}
+      ui.setVar('state',s.state,{flash:true});
+    }}
+});
+</script></body></html>

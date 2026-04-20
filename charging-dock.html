@@ -1,0 +1,27 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Charging dock</title><link rel="stylesheet" href="maker-viz.css"></head><body>
+<a class="mv-nav" href="index.html">← Back</a><div id="app"></div>
+<script src="maker-viz.js"></script><script>
+function stage(s){
+  const docked = Math.abs(s.rx-480)<15 && Math.abs(s.ry-200)<10;
+  return `<svg viewBox="0 0 540 260">
+    <rect width="540" height="260" fill="#F4E8CB"/>
+    <g transform="translate(480,180)">
+      <rect width="40" height="40" fill="#264653" stroke="#1D3557" stroke-width="2"/>
+      <text x="20" y="24" text-anchor="middle" font-size="12" fill="#FFD700">⚡</text>
+    </g>
+    ${Array.from({length:3},(_,i)=>`<path d="M 450 200 L 430 ${190-i*10} L 430 ${210+i*10} Z" fill="none" stroke="#FFD700" stroke-width="1" opacity="${0.5-i*0.1}"/>`).join('')}
+    ${s.sock?'<g transform="translate(380,185)"><text font-size="16">🧦</text></g>':''}
+    <path d="${s.trail.map((p,i)=>`${i===0?'M':'L'}${p.x},${p.y}`).join(' ')}" fill="none" stroke="#FFD700" stroke-width="2" stroke-dasharray="3 3"/>
+    <g transform="translate(${s.rx},${s.ry})"><circle r="14" fill="${s.batt<20?'#E63946':'#40BF4A'}" stroke="#264653" stroke-width="2"/><text y="4" text-anchor="middle" font-size="13">🤖</text></g>
+    <text x="20" y="30" font-size="11" fill="#264653" font-weight="bold">battery: ${s.batt}% · ${docked?'🔌 docked — charging':s.sock?'😅 sock blocking charger!':'🔎 seeking IR beacons'}</text>
+  </svg>`;
+}
+MakerViz.create({mount:'#app',title:'🔌 Charging Dock Auto-Return',subtitle:'Roomba lullaby!',
+  vars:{batt:{label:'🔋 batt',value:15,color:'#E63946'}},
+  extras:[{kind:'toggle',id:'sT',label:'🧦 Sock blocks charger',value:false,onToggle(v,s){s.sock=v;}}],
+  lines:['Battery < 15% → seek dock','Wide IR beam: rough align','Narrow IR beam: fine align','Contact made → charge starts'],
+  phases:['trigger','wide','narrow','contact'],onInit(s){s.rx=80;s.ry=130;s.batt=15;s.trail=[{x:80,y:130}];s.sock=false;},onReset(s){s.rx=80;s.ry=130;s.batt=15;s.trail=[{x:80,y:130}];},stage,
+  run(p,s,ui){const n=['trigger','wide','narrow','contact'].indexOf(p)+1;ui.activeLine(n);
+    if(p!=='trigger'&&!s.sock){const dx=480-s.rx,dy=200-s.ry,d=Math.hypot(dx,dy);if(d>5){s.rx+=dx/d*8;s.ry+=dy/d*8;s.trail.push({x:s.rx,y:s.ry});if(s.trail.length>40)s.trail.shift();}else if(s.batt<95){s.batt+=2;ui.setVar('batt',s.batt,{display:s.batt+'%',flash:true});}}}
+});
+</script></body></html>

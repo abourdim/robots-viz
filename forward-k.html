@@ -1,0 +1,34 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Forward kinematics</title><link rel="stylesheet" href="maker-viz.css"></head><body>
+<a class="mv-nav" href="index.html">← Back</a><div id="app"></div>
+<script src="maker-viz.js"></script><script>
+function stage(s){
+  const L1=70,L2=60,L3=50;
+  const x0=150,y0=200;
+  const a1=s.j1*Math.PI/180, a2=(s.j1+s.j2)*Math.PI/180, a3=(s.j1+s.j2+s.j3)*Math.PI/180;
+  const x1=x0+Math.cos(a1)*L1, y1=y0-Math.sin(a1)*L1;
+  const x2=x1+Math.cos(a2)*L2, y2=y1-Math.sin(a2)*L2;
+  const x3=x2+Math.cos(a3)*L3, y3=y2-Math.sin(a3)*L3;
+  s.trail.push({x:x3,y:y3});if(s.trail.length>200)s.trail.shift();
+  const trailPath = s.trail.map((p,i)=>`${i===0?'M':'L'}${p.x},${p.y}`).join(' ');
+  return `<svg viewBox="0 0 540 260">
+    <rect width="540" height="260" fill="#F4E8CB"/>
+    <path d="${trailPath}" fill="none" stroke="#FF6B35" stroke-width="2" opacity="0.6"/>
+    <line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}" stroke="#264653" stroke-width="6"/>
+    <line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#264653" stroke-width="5"/>
+    <line x1="${x2}" y1="${y2}" x2="${x3}" y2="${y3}" stroke="#264653" stroke-width="4"/>
+    <circle cx="${x0}" cy="${y0}" r="8" fill="#FFD700" stroke="#264653" stroke-width="2"/>
+    <circle cx="${x1}" cy="${y1}" r="6" fill="#FFD700" stroke="#264653" stroke-width="2"/>
+    <circle cx="${x2}" cy="${y2}" r="5" fill="#FFD700" stroke="#264653" stroke-width="2"/>
+    <circle cx="${x3}" cy="${y3}" r="9" fill="#E63946" stroke="#FFF" stroke-width="2"/>
+    <text x="20" y="30" font-size="12" font-weight="bold" fill="#264653">end-effector: (${x3.toFixed(0)}, ${y3.toFixed(0)})</text>
+    <text x="20" y="48" font-size="11" fill="#264653">joints → cumulative rotation → tip position. No matrices needed here, but they\'re waiting.</text>
+  </svg>`;
+}
+MakerViz.create({mount:'#app',title:'📐 Forward Kinematics',subtitle:'The snake that follows you!',
+  vars:{j1:{label:'📐 j1°',value:45,color:'#E63946'},j2:{label:'📐 j2°',value:-45,color:'#FFD700'},j3:{label:'📐 j3°',value:-30,color:'#457B9D'}},
+  extras:[{kind:'slider',id:'j1',label:'Joint 1°',min:0,max:180,value:45,step:5,onInput(v,s){s.j1=v;}},{kind:'slider',id:'j2',label:'Joint 2°',min:-120,max:120,value:-45,step:5,onInput(v,s){s.j2=v;}},{kind:'slider',id:'j3',label:'Joint 3°',min:-120,max:120,value:-30,step:5,onInput(v,s){s.j3=v;}}],
+  lines:['Joint 1 rotates whole arm','Joint 2 rotates links 2-3','Joint 3 rotates link 3 only','End-effector = sum of all rotated segments'],
+  phases:['j1','j2','j3','tip'],onInit(s){s.j1=45;s.j2=-45;s.j3=-30;s.trail=[];},onReset(s){s.j1=45;s.j2=-45;s.j3=-30;s.trail=[];},stage,
+  run(p,s,ui){const n=['j1','j2','j3','tip'].indexOf(p)+1;ui.activeLine(n);}
+});
+</script></body></html>

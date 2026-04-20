@@ -1,0 +1,24 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Soft gripper</title><link rel="stylesheet" href="maker-viz.css"></head><body>
+<a class="mv-nav" href="index.html">← Back</a><div id="app"></div>
+<script src="maker-viz.js"></script><script>
+function stage(s){
+  const curl = s.pressure * 0.8;
+  const juice = s.pressure > 70;
+  return `<svg viewBox="0 0 540 260">
+    <rect width="540" height="260" fill="#F4E8CB"/>
+    <rect x="210" y="40" width="120" height="20" fill="#264653"/>
+    ${[0,90,180,270].map(a=>`<g transform="translate(270,60) rotate(${a})"><path d="M 0 0 Q ${20+curl/3} ${40+curl/4}, ${15+curl/5} ${90+curl/3}" fill="none" stroke="#E63946" stroke-width="14" stroke-linecap="round"/></g>`).join('')}
+    <g transform="translate(260,170)">
+      ${juice?'<text font-size="30">💧🍌</text>':'<text font-size="30">🍌</text>'}
+    </g>
+    <text x="270" y="245" text-anchor="middle" font-size="11" font-weight="bold" fill="${juice?'#E63946':'#264653'}">pressure ${s.pressure}kPa · ${juice?'⚠️ banana juice 🥴':'✅ gentle'}</text>
+  </svg>`;
+}
+MakerViz.create({mount:'#app',title:'🎈 Soft Pneumatic Gripper',subtitle:'Gently, little robot!',
+  vars:{pressure:{label:'💨 P',value:0,color:'#FFD700'}},
+  extras:[{kind:'slider',id:'pS',label:'Pressure (kPa)',min:0,max:100,value:30,step:5,onInput(v,s){s.pressure=v;}}],
+  lines:['Inflate each finger\'s air channel','Asymmetric walls → curl inward','4 fingers meet → grasp','Too much pressure → banana juice 😵'],
+  phases:['inflate','curl','close','check'],onInit(s){s.pressure=30;},onReset(s){s.pressure=30;},stage,
+  run(p,s,ui){const n=['inflate','curl','close','check'].indexOf(p)+1;ui.activeLine(n);}
+});
+</script></body></html>

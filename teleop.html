@@ -1,0 +1,27 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Teleop master-slave</title><link rel="stylesheet" href="maker-viz.css"></head><body>
+<a class="mv-nav" href="index.html">← Back</a><div id="app"></div>
+<script src="maker-viz.js"></script><script>
+function stage(s){
+  const delay = s.delay;
+  // slave angle lags master
+  s.slaveHist.push(s.master);if(s.slaveHist.length>Math.ceil(delay/50))s.slaveHist.shift();
+  const slave = s.slaveHist[0]||0;
+  const unstable = delay > 1000;
+  return `<svg viewBox="0 0 540 260">
+    <rect width="540" height="260" fill="#F4E8CB"/>
+    <g transform="translate(120,130) rotate(${s.master})"><rect x="-5" y="-60" width="10" height="60" fill="#457B9D"/><circle cx="0" cy="-60" r="12" fill="#FFD700" stroke="#264653" stroke-width="2"/></g>
+    <text x="120" y="60" text-anchor="middle" font-size="11" font-weight="bold" fill="#264653">🕹️ MASTER (you)</text>
+    <g transform="translate(400,130) rotate(${slave + (unstable?Math.sin(s.t*0.8)*20:0)})"><rect x="-5" y="-60" width="10" height="60" fill="#E63946"/><circle cx="0" cy="-60" r="12" fill="#FFD700" stroke="#264653" stroke-width="2"/></g>
+    <text x="400" y="60" text-anchor="middle" font-size="11" font-weight="bold" fill="#264653">🤖 SLAVE (robot)</text>
+    <text x="270" y="230" text-anchor="middle" font-size="12" font-weight="bold" fill="#264653">delay=${delay}ms · ${unstable?'⚠️ unstable — human overcorrects':'✅ stable'}</text>
+    <text x="270" y="250" text-anchor="middle" font-size="10" fill="#264653">⚡ NASA space teleop ran with 3-8 sec delays</text>
+  </svg>`;
+}
+MakerViz.create({mount:'#app',title:'🕹️ Teleop Master-Slave',subtitle:'Waldo, 1942!',
+  vars:{delay:{label:'⏱️ delay',value:100,color:'#FF6B35'}},
+  extras:[{kind:'slider',id:'dS',label:'Round-trip ms',min:0,max:2000,value:100,step:100,onInput(v,s){s.delay=v;}},{kind:'slider',id:'mS',label:'Master°',min:-45,max:45,value:0,step:5,onInput(v,s){s.master=v;}}],
+  lines:['Master encoder reads user angle','Signal travels to slave (with delay)','Slave moves, force reflects back','>1 sec delay → human overcorrects → unstable'],
+  phases:['encode','transmit','mirror','reflect'],onInit(s){s.delay=100;s.master=0;s.slaveHist=[];s.t=0;},onReset(s){s.delay=100;s.master=0;s.slaveHist=[];s.t=0;},stage,
+  run(p,s,ui){const n=['encode','transmit','mirror','reflect'].indexOf(p)+1;ui.activeLine(n);s.t+=1;}
+});
+</script></body></html>

@@ -1,0 +1,33 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Sobel edges</title><link rel="stylesheet" href="maker-viz.css"></head><body>
+<a class="mv-nav" href="index.html">← Back</a><div id="app"></div>
+<script src="maker-viz.js"></script><script>
+function stage(s){
+  const kx = s.kernelX;
+  return `<svg viewBox="0 0 540 240">
+    <rect width="540" height="240" fill="#F4E8CB"/>
+    <g transform="translate(40,30)">
+      <rect width="160" height="120" fill="#E8D7AC" stroke="#264653" stroke-width="2"/>
+      <text x="80" y="66" text-anchor="middle" font-size="40">🐱</text>
+      <text x="80" y="135" text-anchor="middle" font-size="11" font-weight="bold">input photo</text>
+    </g>
+    <g transform="translate(${230+kx},50)" opacity="0.7">
+      <rect width="48" height="48" fill="none" stroke="#FF6B35" stroke-width="3"/>
+      <text x="24" y="28" text-anchor="middle" font-size="10" font-weight="bold" fill="#FF6B35">kernel</text>
+    </g>
+    <g transform="translate(340,30)">
+      <rect width="160" height="120" fill="#1A1B2E" stroke="#264653" stroke-width="2"/>
+      ${s.stage!=='in'?Array.from({length:8},(_,i)=>`<path d="M ${20+Math.sin(i)*10} ${30+i*12} Q ${80} ${40+i*10}, ${140} ${30+i*11}" fill="none" stroke="#FFD700" stroke-width="1.5"/>`).join(''):''}
+      <text x="80" y="135" text-anchor="middle" font-size="11" font-weight="bold" fill="#264653">edge map (scribbly cat)</text>
+    </g>
+    <text x="270" y="200" text-anchor="middle" font-size="12" font-weight="bold" fill="#264653">3×3 Sobel kernel slides across → gradient magnitude = edge strength</text>
+    <text x="270" y="220" text-anchor="middle" font-size="11" fill="#264653">"robot draws a coloring book of the cat"</text>
+  </svg>`;
+}
+MakerViz.create({mount:'#app',title:'🔪 Sobel Edge Detection',subtitle:'Robot draws a coloring book!',
+  vars:{kernelX:{label:'🔍 x',value:0,color:'#FF6B35'}},
+  extras:[{kind:'slider',id:'sS',label:'Kernel size 3-11',min:3,max:11,value:3,step:2,onInput(v,s){s.kSize=v;}}],
+  lines:['Load grayscale image','Slide 3×3 Sobel kernel','|grad_x| + |grad_y| = edge strength','Output: cat outline'],
+  phases:['load','slide','grad','out'],onInit(s){s.kernelX=0;s.stage='in';s.kSize=3;},onReset(s){s.kernelX=0;s.stage='in';},stage,
+  run(p,s,ui){const n=['load','slide','grad','out'].indexOf(p)+1;ui.activeLine(n);s.stage=p;if(p==='slide'){s.kernelX=(s.kernelX+15)%120;ui.setVar('kernelX',s.kernelX,{});}}
+});
+</script></body></html>

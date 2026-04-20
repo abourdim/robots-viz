@@ -1,0 +1,41 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Behavior tree</title><link rel="stylesheet" href="maker-viz.css"></head><body>
+<a class="mv-nav" href="index.html">← Back</a><div id="app"></div>
+<script src="maker-viz.js"></script><script>
+function stage(s){
+  const result = id => s.results[id];
+  const pill = (x,y,text,id) => {
+    const r = result(id);
+    const color = r === 'S' ? '#40BF4A' : r === 'F' ? '#E63946' : r === 'R' ? '#FFD700' : '#888';
+    return `<g transform="translate(${x},${y})">
+      <rect width="120" height="30" fill="${color}" stroke="#264653" stroke-width="2" rx="5"/>
+      <text x="60" y="20" text-anchor="middle" font-size="11" font-weight="bold" fill="#FFF">${text}</text>
+      <text x="108" y="20" font-size="12" font-weight="bold" fill="#FFF">${r === 'S' ? '✅' : r === 'F' ? '❌' : r === 'R' ? '🏃' : '·'}</text>
+    </g>`;
+  };
+  return `<svg viewBox="0 0 540 260">
+    <rect width="540" height="260" fill="#F4E8CB"/>
+    ${pill(210,10,'Root (?)','root')}
+    <line x1="220" y1="40" x2="90" y2="70" stroke="#264653"/>
+    <line x1="330" y1="40" x2="450" y2="70" stroke="#264653"/>
+    ${pill(30,70,'Chase ball (→)','chase')}
+    ${pill(390,70,'Explore','explore')}
+    <line x1="90" y1="100" x2="20" y2="130" stroke="#264653"/>
+    <line x1="90" y1="100" x2="160" y2="130" stroke="#264653"/>
+    ${pill(-40,130,'Ball visible?','ballVis')}
+    ${pill(100,130,'Move to ball','moveToBall')}
+    <text x="20" y="210" font-size="12" font-weight="bold" fill="#264653">BT tick: Selector tries children left→right until one succeeds</text>
+    <text x="20" y="228" font-size="11" fill="#264653">🎮 the pattern every AAA game NPC uses</text>
+  </svg>`;
+}
+MakerViz.create({mount:'#app',title:'🌳 Behavior Tree',subtitle:'The robot\'s fancy to-do list!',
+  vars:{rootResult:{label:'🎯 root',value:'·',color:'#FFD700'}},
+  extras:[{kind:'toggle',id:'bT',label:'👀 Ball visible',value:false,onToggle(v,s){s.ballVisible=v;}}],
+  lines:['Tick root: a Selector (?)','First child: Sequence (→) "Chase ball"','Sequence ticks: ballVisible? → moveToBall','If Seq fails, tick "Explore" fallback'],
+  phases:['tick','chase','seq','fallback'],onInit(s){s.ballVisible=false;s.results={};},onReset(s){s.ballVisible=false;s.results={};},stage,
+  run(p,s,ui){const n=['tick','chase','seq','fallback'].indexOf(p)+1;ui.activeLine(n);
+    if(p==='tick'){s.results={root:'R'};}
+    else if(p==='chase'){s.results.chase='R';s.results.ballVis=s.ballVisible?'S':'F';}
+    else if(p==='seq'){if(s.ballVisible){s.results.moveToBall='R';s.results.chase='S';s.results.root='S';}else{s.results.chase='F';}}
+    else if(p==='fallback'){if(!s.ballVisible){s.results.explore='S';s.results.root='S';}ui.setVar('rootResult',s.results.root==='S'?'SUCCESS':s.results.root==='F'?'FAIL':'RUN',{display:s.results.root==='S'?'SUCCESS':s.results.root==='F'?'FAIL':'RUN',flash:true});}}
+});
+</script></body></html>

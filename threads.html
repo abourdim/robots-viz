@@ -1,0 +1,27 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Threads & fasteners</title><link rel="stylesheet" href="maker-viz.css"></head><body>
+<a class="mv-nav" href="index.html">← Back</a><div id="app"></div>
+<script src="maker-viz.js"></script><script>
+const SIZES=[{name:'M2',d:2,pitch:0.4},{name:'M3',d:3,pitch:0.5},{name:'M4',d:4,pitch:0.7},{name:'M5',d:5,pitch:0.8},{name:'M6',d:6,pitch:1.0},{name:'M8',d:8,pitch:1.25}];
+function stage(s){
+  const sz = SIZES[s.idx];
+  const stripped = s.torque > sz.d * 10;
+  return `<svg viewBox="0 0 540 260">
+    <rect width="540" height="260" fill="#F4E8CB"/>
+    <g transform="translate(240,60)">
+      <rect width="60" height="30" fill="#888" stroke="#264653" stroke-width="2"/>
+      <rect x="10" y="30" width="40" height="140" fill="#888" stroke="#264653" stroke-width="2"/>
+      ${Array.from({length:12},(_,i)=>`<line x1="10" y1="${35+i*10}" x2="50" y2="${${stripped?20:30}+i*10}" stroke="#264653" stroke-width="0.5"/>`).join('')}
+      ${stripped?Array.from({length:5},(_,i)=>`<text x="${15+i*7}" y="${50+i*25}" font-size="14">💢</text>`).join(''):''}
+    </g>
+    <text x="270" y="200" text-anchor="middle" font-size="13" font-weight="bold" fill="#264653">${sz.name} · d=${sz.d}mm · pitch=${sz.pitch}mm/rev · torque ${s.torque} Nm</text>
+    <text x="270" y="225" text-anchor="middle" font-size="11" font-weight="bold" fill="${stripped?'#E63946':'#40BF4A'}">${stripped?'💢 stripped! use a torque driver next time':'✅ seated nicely'}</text>
+  </svg>`;
+}
+MakerViz.create({mount:'#app',title:'🔩 Bolts / Screws / Threads',subtitle:'M5 ≠ 5/16" !',
+  vars:{size:{label:'📏 size',value:'M3',color:'#FFD700'}},
+  extras:[{kind:'slider',id:'iS',label:'Size index',min:0,max:5,value:1,step:1,onInput(v,s){s.idx=v;}},{kind:'slider',id:'tS',label:'Torque Nm',min:1,max:100,value:10,step:1,onInput(v,s){s.torque=v;}}],
+  lines:['Metric M# = outer thread diameter mm','Pitch = mm per rev (finer = more turns)','Max torque ∝ diameter² (roughly)','Strip by over-torque → cartoon 💢'],
+  phases:['pick','pitch','torque','check'],onInit(s){s.idx=1;s.torque=10;},onReset(s){s.idx=1;s.torque=10;},stage,
+  run(p,s,ui){const n=['pick','pitch','torque','check'].indexOf(p)+1;ui.activeLine(n);ui.setVar('size',SIZES[s.idx].name,{display:SIZES[s.idx].name,flash:true});}
+});
+</script></body></html>

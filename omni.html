@@ -1,0 +1,28 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Omni drive</title><link rel="stylesheet" href="maker-viz.css"></head><body>
+<a class="mv-nav" href="index.html">← Back</a><div id="app"></div>
+<script src="maker-viz.js"></script><script>
+function stage(s){
+  const vx = s.v0 - 0.5*s.v1 - 0.5*s.v2;
+  const vy = 0.866*s.v1 - 0.866*s.v2;
+  s.x += vx*0.3; s.y -= vy*0.3;
+  if(s.x<40)s.x=40;if(s.x>500)s.x=500;if(s.y<40)s.y=40;if(s.y>200)s.y=200;
+  s.trail.push({x:s.x,y:s.y});if(s.trail.length>80)s.trail.shift();
+  return `<svg viewBox="0 0 540 260">
+    <rect width="540" height="260" fill="#F4E8CB"/>
+    <path d="${s.trail.map((p,i)=>`${i===0?'M':'L'}${p.x},${p.y}`).join(' ')}" fill="none" stroke="#FF6B35" stroke-width="2"/>
+    <g transform="translate(${s.x},${s.y})">
+      <polygon points="-28,20 28,20 0,-32" fill="#457B9D" stroke="#264653" stroke-width="2"/>
+      ${[[0,-25,90,s.v0],[22,15,-30,s.v1],[-22,15,30,s.v2]].map(([x,y,rot,v])=>`<g transform="translate(${x},${y}) rotate(${rot})"><rect x="-9" y="-3" width="18" height="6" fill="${Math.abs(v)>5?'#FFD700':'#888'}"/></g>`).join('')}
+    </g>
+    <text x="20" y="235" font-size="11" fill="#264653" font-weight="bold">Matrix form: [vx,vy,ωz] = [[1,-0.5,-0.5],[0,.87,-.87],...] · [w0,w1,w2]</text>
+    <text x="20" y="252" font-size="10" fill="#264653">🎷 3 wheels at 120° · any direction without turning · your first matrix!</text>
+  </svg>`;
+}
+MakerViz.create({mount:'#app',title:'🔺 Holonomic Omni',subtitle:'Roomba\'s jazzy cousin!',
+  vars:{vx:{label:'➡️ vx',value:0,color:'#FFD700'},vy:{label:'⬆️ vy',value:0,color:'#FF6B35'}},
+  extras:[{kind:'slider',id:'w0',label:'Wheel 0',min:-100,max:100,value:0,step:10,onInput(v,s){s.v0=v;}},{kind:'slider',id:'w1',label:'Wheel 1',min:-100,max:100,value:0,step:10,onInput(v,s){s.v1=v;}},{kind:'slider',id:'w2',label:'Wheel 2',min:-100,max:100,value:0,step:10,onInput(v,s){s.v2=v;}}],
+  lines:['3 wheels at 120° (triangle)','Each wheel contributes (cos θ, sin θ)','Matrix-multiply speeds → body velocity','Move any direction with no rotation'],
+  phases:['setup','contribute','matrix','move'],onInit(s){s.x=270;s.y=130;s.v0=0;s.v1=0;s.v2=0;s.trail=[];},onReset(s){s.x=270;s.y=130;s.v0=0;s.v1=0;s.v2=0;s.trail=[];},stage,
+  run(p,s,ui){const n=['setup','contribute','matrix','move'].indexOf(p)+1;ui.activeLine(n);}
+});
+</script></body></html>

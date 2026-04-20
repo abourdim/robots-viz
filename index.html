@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-theme="robot">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Robots Viz — Workshop DIY</title>
+  <meta name="description" content="62 phase-stepped visualizers for robotics — Workshop-DIY gallery." />
+  <meta property="og:title" content="Robots Viz — Workshop DIY" />
+  <meta property="og:type" content="website" />
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#08091a" />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Righteous&family=Tajawal:wght@400;500;700&family=Bangers&family=Orbitron:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="wd-style.css" />
+  <link rel="stylesheet" href="wd-overlay.css" />
+</head>
+<body>
+  <div class="splash" id="splash" onclick="dismissSplash()">
+    <div class="splash-inner"><div class="splash-logo" id="splashLogo"></div><div class="splash-title">Robots Viz</div><div class="splash-sub">👁️ see · 🧠 think · 🦾 act</div><div class="splash-hint" data-i18n="splashHint">tap to skip</div></div>
+  </div>
+  <div class="app">
+    <div class="deco-band top-band" aria-hidden="true"></div>
+    <div class="rows-container">
+      <div class="header">
+        <div class="bismillah" aria-hidden="true"><span class="bism-ornament">&#x2726;</span> بِسْمِ ٱللَّٰهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ <span class="bism-ornament">&#x2726;</span></div>
+        <div class="title-block"><div class="logo-wrap" id="logoWrap"></div><div><h1 data-i18n="title">Robots Viz</h1><div class="subtitle">👁️ see · 🧠 think · 🦾 act</div></div></div>
+        <div class="header-right"><div class="header-buttons"><button id="helpBtn" class="btn-icon-only" aria-label="Help">❓</button><button id="settingsBtn" class="btn-icon-only" aria-label="Settings">⚙️</button><button id="logBtn" class="btn-icon-only" aria-label="Activity Log">📜</button></div><div class="status-pill" id="statusPill"><span class="status-dot" id="statusDot"></span><span id="statusText">62 visualizers</span></div></div>
+      </div>
+
+      <div class="card" id="mainCard">
+        <div class="card-header"><div><div class="card-title"><span class="icon">🤖</span> Gallery</div><div class="card-subtitle">perception → decision → action · phase-stepped for kids <span class="version-tag">v1.2</span></div></div></div>
+        <div class="viz-section-label">⭐ Top 5 — Must-Ships</div>
+        <div class="viz-grid">
+          <a class="viz-card top5" href="forward-k.html"><div class="vc-emoji">📐</div><div class="vc-name">Forward Kinematics</div><div class="vc-desc">3 joint sliders → end-effector path.</div></a>
+          <a class="viz-card top5" href="inverse-k.html"><div class="vc-emoji">🎯</div><div class="vc-name">Inverse Kinematics</div><div class="vc-desc">Click target, arm solves — elbow up/down.</div></a>
+          <a class="viz-card top5" href="behavior-tree.html"><div class="vc-emoji">🌳</div><div class="vc-name">Behavior Tree</div><div class="vc-desc">The NPC/robot brain pattern.</div></a>
+          <a class="viz-card top5" href="astar.html"><div class="vc-emoji">⭐</div><div class="vc-name">A* Path Planning</div><div class="vc-desc">GPS for toddlers.</div></a>
+          <a class="viz-card top5" href="slam.html"><div class="vc-emoji">🗺️</div><div class="vc-name">SLAM + Loop Closure</div><div class="vc-desc">Map yourself while lost — boing!</div></a>
+        </div>
+      </div>
+
+      <details class="collapsible" open>
+        <summary><span class="icon">👁️</span> Perception — the eyeballs</summary>
+        <div class="card"><div class="viz-grid">
+          <a class="viz-card" href="camera-rgb.html"><div class="vc-emoji">🎨</div><div class="vc-name">Camera RGB</div><div class="vc-desc">Photon confetti + Bayer mosaic.</div></a>
+          <a class="viz-card" href="sobel.html"><div class="vc-emoji">🔪</div><div class="vc-name">Sobel Edges</div><div class="vc-desc">Robot coloring book of a cat.</div></a>
+          <a class="viz-card" href="blob-track.html"><div class="vc-emoji">🎯</div><div class="vc-name">Blob Tracking</div><div class="vc-desc">Find Wally, but red.</div></a>
+          <a class="viz-card" href="hsv-rgb.html"><div class="vc-emoji">🌈</div><div class="vc-name">HSV vs RGB</div><div class="vc-desc">Why robots hate rainbows.</div></a>
+          <a class="viz-card" href="stereo-depth.html"><div class="vc-emoji">👯</div><div class="vc-name">Stereo Depth</div><div class="vc-desc">Why you have two eyes, nerd.</div></a>
+          <a class="viz-card" href="lidar.html"><div class="vc-emoji">🎯</div><div class="vc-name">Lidar Spin</div><div class="vc-desc">Bat echolocation, but laser.</div></a>
+          <a class="viz-card" href="cliff-sensor.html"><div class="vc-emoji">🐱</div><div class="vc-name">Cliff Sensor</div><div class="vc-desc">Roomba stair anxiety.</div></a>
+          <a class="viz-card" href="sound-localize.html"><div class="vc-emoji">🎤</div><div class="vc-name">Sound Localization</div><div class="vc-desc">Two ears, one arrow.</div></a>
+        </div></div>
+      </details>
+
+      <details class="collapsible">
+        <summary><span class="icon">🦾</span> Kinematics — how robots flail</summary>
+        <div class="card"><div class="viz-grid">
+          <a class="viz-card" href="forward-k.html"><div class="vc-emoji">📐</div><div class="vc-name">Forward Kinematics</div><div class="vc-desc">Joint angles → tip position.</div></a>
+          <a class="viz-card" href="inverse-k.html"><div class="vc-emoji">🎯</div><div class="vc-name">Inverse Kinematics</div><div class="vc-desc">Point at the banana.</div></a>
+          <a class="viz-card" href="diff-drive.html"><div class="vc-emoji">🛞</div><div class="vc-name">Differential Drive</div><div class="vc-desc">Tank controls.</div></a>
+          <a class="viz-card" href="mecanum.html"><div class="vc-emoji">🎡</div><div class="vc-name">Mecanum Wheel</div><div class="vc-desc">Crab-walking trolley.</div></a>
+          <a class="viz-card" href="ackermann.html"><div class="vc-emoji">🏎️</div><div class="vc-name">Ackermann Steering</div><div class="vc-desc">Car with real physics.</div></a>
+          <a class="viz-card" href="omni.html"><div class="vc-emoji">🔺</div><div class="vc-name">Holonomic Omni</div><div class="vc-desc">Your first matrix!</div></a>
+          <a class="viz-card" href="pendulum.html"><div class="vc-emoji">🧘</div><div class="vc-name">Inverted Pendulum</div><div class="vc-desc">Segway physics tuneable PID.</div></a>
+        </div></div>
+      </details>
+
+      <details class="collapsible">
+        <summary><span class="icon">🗺️</span> Navigation — the robot gets lost</summary>
+        <div class="card"><div class="viz-grid">
+          <a class="viz-card" href="occupancy-grid.html"><div class="vc-emoji">🔲</div><div class="vc-name">Occupancy Grid</div><div class="vc-desc">Minecraft, but reality.</div></a>
+          <a class="viz-card" href="slam.html"><div class="vc-emoji">🗺️</div><div class="vc-name">SLAM-lite</div><div class="vc-desc">Loop closure boing!</div></a>
+          <a class="viz-card" href="astar.html"><div class="vc-emoji">⭐</div><div class="vc-name">A* Path Planning</div><div class="vc-desc">GPS for toddlers.</div></a>
+          <a class="viz-card" href="potential-field.html"><div class="vc-emoji">🧲</div><div class="vc-name">Potential Field</div><div class="vc-desc">Skate ramp physics.</div></a>
+          <a class="viz-card" href="dead-reckon.html"><div class="vc-emoji">🧭</div><div class="vc-name">Dead Reckoning</div><div class="vc-desc">Blindfolded and spinning.</div></a>
+          <a class="viz-card" href="levy-flight.html"><div class="vc-emoji">🐜</div><div class="vc-name">Lévy Flight</div><div class="vc-desc">Cockroach beats random walk.</div></a>
+          <a class="viz-card" href="pure-pursuit.html"><div class="vc-emoji">🎯</div><div class="vc-name">Pure Pursuit</div><div class="vc-desc">Chasing a carrot on a stick.</div></a>
+        </div></div>
+      </details>
+
+      <details class="collapsible">
+        <summary><span class="icon">🧠</span> Decision-making — robot has thoughts</summary>
+        <div class="card"><div class="viz-grid">
+          <a class="viz-card" href="behavior-tree.html"><div class="vc-emoji">🌳</div><div class="vc-name">Behavior Tree</div><div class="vc-desc">To-do list but fancy.</div></a>
+          <a class="viz-card" href="subsumption.html"><div class="vc-emoji">🏛️</div><div class="vc-name">Subsumption</div><div class="vc-desc">Rodney Brooks was right.</div></a>
+          <a class="viz-card" href="fsm-robot.html"><div class="vc-emoji">🔁</div><div class="vc-name">Robot FSM</div><div class="vc-desc">Pac-Man but Kuka.</div></a>
+          <a class="viz-card" href="bang-vs-pid.html"><div class="vc-emoji">🥊</div><div class="vc-name">Bang-bang vs PID</div><div class="vc-desc">Punchy vs zen.</div></a>
+          <a class="viz-card" href="estop.html"><div class="vc-emoji">🚨</div><div class="vc-name">E-Stop Chain</div><div class="vc-desc">The Big Red Button.</div></a>
+        </div></div>
+      </details>
+
+      <details class="collapsible">
+        <summary><span class="icon">⚙️</span> Actuators — muscles, but copper</summary>
+        <div class="card"><div class="viz-grid">
+          <a class="viz-card" href="dc-motor.html"><div class="vc-emoji">🔧</div><div class="vc-name">Brushed DC Motor</div><div class="vc-desc">Sparky commutator.</div></a>
+          <a class="viz-card" href="stepper.html"><div class="vc-emoji">👣</div><div class="vc-name">Stepper Motor</div><div class="vc-desc">Click-clack dancer.</div></a>
+          <a class="viz-card" href="servo-anatomy.html"><div class="vc-emoji">🎛️</div><div class="vc-name">Servo Anatomy</div><div class="vc-desc">The little liar inside.</div></a>
+          <a class="viz-card" href="bldc.html"><div class="vc-emoji">🔥</div><div class="vc-name">BLDC + Hall</div><div class="vc-desc">Drone secret.</div></a>
+          <a class="viz-card" href="hydraulic.html"><div class="vc-emoji">💧</div><div class="vc-name">Hydraulic</div><div class="vc-desc">Caterpillar physics.</div></a>
+          <a class="viz-card" href="mckibben.html"><div class="vc-emoji">💨</div><div class="vc-name">McKibben Muscle</div><div class="vc-desc">Soft robot dream.</div></a>
+          <a class="viz-card" href="linear-actuator.html"><div class="vc-emoji">🔩</div><div class="vc-name">Linear Actuator</div><div class="vc-desc">Robot stiff-arm.</div></a>
+        </div></div>
+      </details>
+
+      <details class="collapsible">
+        <summary><span class="icon">🤏</span> Grippers — the business end</summary>
+        <div class="card"><div class="viz-grid">
+          <a class="viz-card" href="parallel-gripper.html"><div class="vc-emoji">🦀</div><div class="vc-name">Parallel Jaw</div><div class="vc-desc">Egg or bottle?</div></a>
+          <a class="viz-card" href="tendon-finger.html"><div class="vc-emoji">🪢</div><div class="vc-name">Tendon Finger</div><div class="vc-desc">Bio-mimicry cheap.</div></a>
+          <a class="viz-card" href="vacuum-gripper.html"><div class="vc-emoji">👃</div><div class="vc-name">Vacuum Gripper</div><div class="vc-desc">Robot vuvuzela.</div></a>
+          <a class="viz-card" href="soft-gripper.html"><div class="vc-emoji">🎈</div><div class="vc-name">Soft Gripper</div><div class="vc-desc">Gently, robot!</div></a>
+          <a class="viz-card" href="electromagnet.html"><div class="vc-emoji">🧲</div><div class="vc-name">Electromagnet</div><div class="vc-desc">Junkyard claw.</div></a>
+        </div></div>
+      </details>
+
+      <details class="collapsible">
+        <summary><span class="icon">🐝</span> Multi-robot & swarm</summary>
+        <div class="card"><div class="viz-grid">
+          <a class="viz-card" href="boids.html"><div class="vc-emoji">🕊️</div><div class="vc-name">Boids Flocking</div><div class="vc-desc">Reynolds 1987.</div></a>
+          <a class="viz-card" href="stigmergy.html"><div class="vc-emoji">🐜</div><div class="vc-name">Stigmergy</div><div class="vc-desc">Ants smarter than PhDs.</div></a>
+          <a class="viz-card" href="leader-follower.html"><div class="vc-emoji">👑</div><div class="vc-name">Leader-Follower</div><div class="vc-desc">Duckling mode.</div></a>
+          <a class="viz-card" href="token-arbitration.html"><div class="vc-emoji">🚦</div><div class="vc-name">Token Arbitration</div><div class="vc-desc">Polite intersection.</div></a>
+          <a class="viz-card" href="mesh.html"><div class="vc-emoji">📡</div><div class="vc-name">BLE Mesh</div><div class="vc-desc">Every robot is a router.</div></a>
+        </div></div>
+      </details>
+
+      <details class="collapsible">
+        <summary><span class="icon">🛡️</span> Power & safety</summary>
+        <div class="card"><div class="viz-grid">
+          <a class="viz-card" href="charging-dock.html"><div class="vc-emoji">🔌</div><div class="vc-name">Charging Dock Return</div><div class="vc-desc">Roomba lullaby.</div></a>
+          <a class="viz-card" href="watchdog.html"><div class="vc-emoji">🐶</div><div class="vc-name">Watchdog Timer</div><div class="vc-desc">Pet the dog or die.</div></a>
+          <a class="viz-card" href="light-curtain.html"><div class="vc-emoji">🛡️</div><div class="vc-name">Light Curtain</div><div class="vc-desc">Cat breaks the beam.</div></a>
+          <a class="viz-card" href="cobot-force.html"><div class="vc-emoji">🤝</div><div class="vc-name">Cobot Force Limit</div><div class="vc-desc">Robot HR policy.</div></a>
+        </div></div>
+      </details>
+
+      <details class="collapsible">
+        <summary><span class="icon">🧠</span> Learning & adaptation</summary>
+        <div class="card"><div class="viz-grid">
+          <a class="viz-card" href="q-learning.html"><div class="vc-emoji">🎲</div><div class="vc-name">Q-Learning</div><div class="vc-desc">Baby RL on a grid.</div></a>
+          <a class="viz-card" href="imitation.html"><div class="vc-emoji">🎭</div><div class="vc-name">Imitation</div><div class="vc-desc">Teach, don\'t program.</div></a>
+          <a class="viz-card" href="ziegler-nichols.html"><div class="vc-emoji">🎚️</div><div class="vc-name">Ziegler-Nichols</div><div class="vc-desc">PID for lazy engineers.</div></a>
+        </div></div>
+      </details>
+
+      <details class="collapsible">
+        <summary><span class="icon">🤖</span> Robot archetypes — meet the zoo</summary>
+        <div class="card"><div class="viz-grid">
+          <a class="viz-card" href="turtle.html"><div class="vc-emoji">🐢</div><div class="vc-name">Turtle (LOGO)</div><div class="vc-desc">Papert 1967.</div></a>
+          <a class="viz-card" href="scara.html"><div class="vc-emoji">💪</div><div class="vc-name">SCARA Arm</div><div class="vc-desc">Built your PCB.</div></a>
+          <a class="viz-card" href="hexapod.html"><div class="vc-emoji">🕷️</div><div class="vc-name">Hexapod</div><div class="vc-desc">Tripod gait.</div></a>
+          <a class="viz-card" href="snake-robot.html"><div class="vc-emoji">🐍</div><div class="vc-name">Snake Robot</div><div class="vc-desc">Chain of servos.</div></a>
+          <a class="viz-card" href="fish.html"><div class="vc-emoji">🐟</div><div class="vc-name">Biomimetic Fish</div><div class="vc-desc">St ≈ 0.3 efficient.</div></a>
+          <a class="viz-card" href="mobile-manip.html"><div class="vc-emoji">🏪</div><div class="vc-name">Mobile Manipulator</div><div class="vc-desc">Robot with a day job.</div></a>
+          <a class="viz-card" href="teleop.html"><div class="vc-emoji">🕹️</div><div class="vc-name">Teleop Master-Slave</div><div class="vc-desc">Waldo 1942.</div></a>
+        </div></div>
+      </details>
+
+      <details class="collapsible">
+        <summary><span class="icon">🔧</span> Craft & meta</summary>
+        <div class="card"><div class="viz-grid">
+          <a class="viz-card" href="threads.html"><div class="vc-emoji">🔩</div><div class="vc-name">Threads & Fasteners</div><div class="vc-desc">M5 ≠ 5/16".</div></a>
+          <a class="viz-card" href="tolerance.html"><div class="vc-emoji">📐</div><div class="vc-name">Tolerance & Fits</div><div class="vc-desc">Why Lego snaps.</div></a>
+          <a class="viz-card" href="urdf.html"><div class="vc-emoji">🌳</div><div class="vc-name">URDF Viewer</div><div class="vc-desc">Robot family tree.</div></a>
+          <a class="viz-card" href="ros-pubsub.html"><div class="vc-emoji">📨</div><div class="vc-name">ROS Pub/Sub</div><div class="vc-desc">Robot messaging app.</div></a>
+        </div></div>
+      </details>
+
+      <details class="collapsible">
+        <summary><span class="icon">🚀</span> Other galleries</summary>
+        <div class="card"><div class="viz-grid">
+          <a class="viz-card" href="../maker-viz/index.html"><div class="vc-emoji">🛠️</div><div class="vc-name">Maker Viz →</div><div class="vc-desc">17 sensors/motors.</div></a>
+          <a class="viz-card" href="../drone-viz/index.html"><div class="vc-emoji">🚁</div><div class="vc-name">Drone Viz →</div><div class="vc-desc">32 drone subsystems.</div></a>
+          <a class="viz-card" href="../electro-viz/index.html"><div class="vc-emoji">⚡</div><div class="vc-name">Electro Viz →</div><div class="vc-desc">70 electronics for kids.</div></a>
+        </div></div>
+      </details>
+    </div>
+
+    <footer class="app-footer"><span class="footer-text">powered by <a href="https://workshop-diy.org" target="_blank" rel="noopener">workshop-diy.org</a></span><span class="hijri-date" id="hijriDate"></span></footer>
+    <div class="deco-band bottom-band" aria-hidden="true"></div>
+  </div>
+
+  <canvas id="matrixCanvas" class="matrix-canvas"></canvas>
+  <div id="debugPanel" class="debug-panel"><span id="debugFps">0 FPS</span><span id="debugMem">0 MB</span></div>
+
+  <div class="sidebar-overlay" id="helpOverlay"></div>
+  <aside class="sidebar sidebar-left" id="helpPanel" aria-label="Help" role="dialog" aria-modal="true">
+    <div class="sidebar-header"><span class="sidebar-title">❓ Help</span><button id="helpCloseBtn" class="btn-icon-only" aria-label="Close">✕</button></div>
+    <div class="help-tabs"><button class="help-tab active" data-tab="faq">FAQ</button><button class="help-tab" data-tab="howto">How-To</button><button class="help-tab" data-tab="wiki">Wiki</button></div>
+    <div class="sidebar-body">
+      <div class="help-content active" id="helpFaq">
+        <details class="help-item"><summary>What is this?</summary><p>62 phase-stepped visualizers for robotics — from the robot\'s eyeballs to ROS pub/sub.</p></details>
+        <details class="help-item"><summary>Where do I start?</summary><p>The ⭐ Top 5. Forward + Inverse Kinematics together make arms click.</p></details>
+        <details class="help-item"><summary>Running gags?</summary><p>🧦 The Sock · 🐱 The Cat · 💨 Magic smoke. They recur through multiple vizzes.</p></details>
+        <details class="help-item"><summary>Is my data private?</summary><p>Yes. Local-first, no tracking.</p></details>
+      </div>
+      <div class="help-content" id="helpHowto">
+        <div class="help-step"><span class="help-step-num">1</span><p>Pick a card.</p></div>
+        <div class="help-step"><span class="help-step-num">2</span><p>STEP (manual) or PLAY (auto).</p></div>
+        <div class="help-step"><span class="help-step-num">3</span><p>Slide inputs to change behavior live.</p></div>
+        <div class="help-step"><span class="help-step-num">4</span><p>Read the 4 code lines — the active one pulses.</p></div>
+      </div>
+      <div class="help-content" id="helpWiki">
+        <div class="wiki-entry"><h3>🧬 Engine</h3><p>Shared ~200-line <code>MakerViz.create()</code>.</p></div>
+        <div class="wiki-entry"><h3>🔗 Sister galleries</h3><p><a href="../maker-viz/index.html">Maker</a> · <a href="../drone-viz/index.html">Drone</a> · <a href="../electro-viz/index.html">Electro</a></p></div>
+      </div>
+    </div>
+    <div class="sidebar-footer"><span>Workshop DIY</span><span class="badge"><strong>v1.2</strong></span></div>
+  </aside>
+
+  <div class="sidebar-overlay" id="settingsOverlay"></div>
+  <aside class="sidebar" id="settingsPanel" aria-label="Settings" role="dialog" aria-modal="true">
+    <div class="sidebar-header"><span class="sidebar-title">⚙️ Settings</span><button id="settingsCloseBtn" class="btn-icon-only" aria-label="Close">✕</button></div>
+    <div class="sidebar-body">
+      <div class="sidebar-group"><label class="sidebar-label">Language</label><select id="langSelect" class="sidebar-select" aria-label="Language"><option value="en" selected>🇬🇧 EN</option><option value="fr">🇫🇷 FR</option><option value="ar">🇩🇿 عربي</option></select></div>
+      <div class="sidebar-group"><label class="sidebar-label">Theme</label><select id="themeSelect" class="sidebar-select" aria-label="Theme"><option value="robot" selected>Robot</option><option value="space">Space</option><option value="jungle">Jungle</option><option value="mosque-gold">Mosque</option><option value="zellige">Zellige</option><option value="andalus">Andalus</option><option value="riad">Riad</option><option value="medina">Medina</option></select></div>
+      <div class="sidebar-group"><label class="toggle-ctrl"><input type="checkbox" id="soundToggle" class="checkbox-ctrl" /><span>🔊 Sound effects</span></label></div>
+      <div class="sidebar-group"><button id="whisperBtn" class="btn-sm" style="width:100%"><span class="btn-icon">🎤</span> Whisper mode</button></div>
+      <div class="sidebar-group"><button id="breathingBtn" class="btn-sm" style="width:100%"><span class="btn-icon">🫁</span> Breathing guide</button><div class="dhikr-display" id="dhikrDisplay" style="display:none"><span class="dhikr-label">سبحان الله</span><span class="dhikr-count" id="dhikrCounter">0</span><button id="dhikrBtn" class="btn-sm primary">Tap</button></div></div>
+      <div class="sidebar-group"><button id="musicBtn" class="btn-sm" style="width:100%"><span class="btn-icon">🎵</span> Music reactive</button></div>
+    </div>
+    <div class="sidebar-footer"><span>Workshop DIY</span><span class="badge"><strong>v1.2</strong></span></div>
+  </aside>
+
+  <aside class="sidebar" id="logPanel" aria-label="Activity Log">
+    <div class="resize-handle" id="logResizeHandle"></div>
+    <div class="sidebar-header"><span class="sidebar-title">📜 Activity Log</span><div class="log-controls"><button id="clearLogBtn" class="btn-sm"><span class="btn-icon">🧹</span>Clear</button><button id="copyLogBtn" class="btn-sm"><span class="btn-icon">📋</span>Copy</button><button id="exportLogBtn" class="btn-sm"><span class="btn-icon">💾</span>Export</button><button id="logCloseBtn" class="btn-icon-only" aria-label="Close">✕</button></div></div>
+    <div class="log-filters" id="logFilters"><button class="log-filter active" data-filter="all">All</button><button class="log-filter" data-filter="info">Info</button><button class="log-filter" data-filter="success">✓</button><button class="log-filter" data-filter="error">✗</button><button class="log-filter" data-filter="tx">TX</button><button class="log-filter" data-filter="rx">RX</button></div>
+    <div class="sidebar-body log-body"><div class="log" id="logContainer" aria-live="polite"></div></div>
+    <div class="sidebar-footer"><span>Events &amp; messages</span><span class="badge"><strong>v1.2</strong></span></div>
+  </aside>
+
+  <div id="toastIndicator" class="toast-indicator"><div class="toast-inner"><div class="spinner"></div><div id="toastMessage" class="toast-text">Working…</div></div></div>
+  <script src="wd-script.js"></script>
+</body>
+</html>

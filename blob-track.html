@@ -1,0 +1,26 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Blob tracking</title><link rel="stylesheet" href="maker-viz.css"></head><body>
+<a class="mv-nav" href="index.html">← Back</a><div id="app"></div>
+<script src="maker-viz.js"></script><script>
+function stage(s){
+  const b1 = {x:100+Math.sin(s.t*0.05)*120,y:120+Math.cos(s.t*0.03)*40, id:s.id1, color:'#E63946'};
+  const b2 = {x:300+Math.cos(s.t*0.04)*100,y:120+Math.sin(s.t*0.05)*30, id:s.id2, color:'#457B9D'};
+  const dist = Math.hypot(b1.x-b2.x,b1.y-b2.y);
+  return `<svg viewBox="0 0 540 240">
+    <rect width="540" height="240" fill="#1A1B2E"/>
+    <circle cx="${b1.x}" cy="${b1.y}" r="18" fill="${b1.color}" stroke="#FFF" stroke-width="2"/>
+    <text x="${b1.x}" y="${b1.y+4}" text-anchor="middle" font-size="12" font-weight="bold" fill="#FFF">#${b1.id}</text>
+    <circle cx="${b2.x}" cy="${b2.y}" r="18" fill="${b2.color}" stroke="#FFF" stroke-width="2"/>
+    <text x="${b2.x}" y="${b2.y+4}" text-anchor="middle" font-size="12" font-weight="bold" fill="#FFF">#${b2.id}</text>
+    ${dist < 50 ? '<text x="270" y="50" text-anchor="middle" font-size="14" font-weight="bold" fill="#FFD700">⚠️ blobs crossing — IDs may swap!</text>':''}
+    <text x="20" y="220" font-size="11" fill="#FFD700" font-weight="bold">connected-components labeller · distance: ${dist.toFixed(0)}px</text>
+  </svg>`;
+}
+MakerViz.create({mount:'#app',title:'🎯 Blob Tracking',subtitle:'Find Wally, but red!',
+  vars:{id1:{label:'🔴 id1',value:1,color:'#E63946'},id2:{label:'🔵 id2',value:2,color:'#457B9D'}},
+  extras:[{kind:'toggle',id:'sT',label:'Force ID swap at crossing',value:false,onToggle(v,s){s.swap=v;}}],
+  lines:['Threshold to isolate colored blobs','Label connected components','Assign nearest-neighbor ID from prev frame','Swap when they cross = tracking fails'],
+  phases:['threshold','label','match','swap'],onInit(s){s.id1=1;s.id2=2;s.t=0;s.swap=false;},onReset(s){s.id1=1;s.id2=2;s.t=0;},stage,
+  run(p,s,ui){s.t+=5;const n=['threshold','label','match','swap'].indexOf(p)+1;ui.activeLine(n);
+    if(p==='swap'&&s.swap){[s.id1,s.id2]=[s.id2,s.id1];ui.setVar('id1',s.id1,{flash:true});ui.setVar('id2',s.id2,{flash:true});}}
+});
+</script></body></html>

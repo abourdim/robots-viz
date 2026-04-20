@@ -1,0 +1,42 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Inverse kinematics</title><link rel="stylesheet" href="maker-viz.css"></head><body>
+<a class="mv-nav" href="index.html">← Back</a><div id="app"></div>
+<script src="maker-viz.js"></script><script>
+function stage(s){
+  const L1=80,L2=80;
+  const x0=150,y0=200;
+  const dx=s.tx-x0, dy=y0-s.ty;
+  const d = Math.hypot(dx,dy);
+  const reach = d <= L1+L2 + 1;
+  let a1=0, a2=0;
+  if(reach){
+    const c2 = (dx*dx+dy*dy-L1*L1-L2*L2)/(2*L1*L2);
+    const s2 = (s.elbowUp?1:-1) * Math.sqrt(Math.max(0,1-c2*c2));
+    a2 = Math.atan2(s2, c2);
+    a1 = Math.atan2(dy,dx) - Math.atan2(L2*s2, L1+L2*c2);
+  } else {
+    a1 = Math.atan2(dy,dx);
+    a2 = 0;
+  }
+  const x1=x0+Math.cos(a1)*L1, y1=y0-Math.sin(a1)*L1;
+  const x2=x1+Math.cos(a1+a2)*L2, y2=y1-Math.sin(a1+a2)*L2;
+  return `<svg viewBox="0 0 540 260">
+    <rect width="540" height="260" fill="#F4E8CB"/>
+    <circle cx="${s.tx}" cy="${s.ty}" r="14" fill="#FFD700" stroke="#264653" stroke-width="2"/>
+    <text x="${s.tx}" y="${s.ty+5}" text-anchor="middle" font-size="12">🍌</text>
+    <line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}" stroke="${reach?'#264653':'#E63946'}" stroke-width="6"/>
+    <line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${reach?'#264653':'#E63946'}" stroke-width="5"/>
+    <circle cx="${x0}" cy="${y0}" r="8" fill="#FFD700" stroke="#264653" stroke-width="2"/>
+    <circle cx="${x1}" cy="${y1}" r="6" fill="#FFD700" stroke="#264653" stroke-width="2"/>
+    <circle cx="${x2}" cy="${y2}" r="10" fill="#E63946" stroke="#FFF" stroke-width="2"/>
+    <text x="20" y="30" font-size="12" font-weight="bold" fill="#264653">target (${s.tx},${s.ty}) · elbow: ${s.elbowUp?'UP 🐍':'DOWN 🍜'}</text>
+    <text x="20" y="50" font-size="11" fill="${reach?'#40BF4A':'#E63946'}" font-weight="bold">${reach?'✅ solved: j1='+(a1*180/Math.PI).toFixed(0)+'°, j2='+(a2*180/Math.PI).toFixed(0)+'°':'⚠️ target out of reach — arm stretching helplessly (Jacobian singularity!)'}</text>
+  </svg>`;
+}
+MakerViz.create({mount:'#app',title:'🎯 Inverse Kinematics',subtitle:'Point at the banana!',
+  vars:{j1:{label:'📐 j1°',value:0,color:'#E63946'},j2:{label:'📐 j2°',value:0,color:'#FFD700'}},
+  extras:[{kind:'slider',id:'xS',label:'Target X',min:50,max:500,value:270,step:10,onInput(v,s){s.tx=v;}},{kind:'slider',id:'yS',label:'Target Y',min:30,max:200,value:100,step:10,onInput(v,s){s.ty=v;}},{kind:'toggle',id:'eT',label:'Elbow UP',value:true,onToggle(v,s){s.elbowUp=v;}}],
+  lines:['Know the target, solve for joint angles','Cos-law: compute elbow angle (two solutions!)','Pick elbow-up or elbow-down','Then compute shoulder angle'],
+  phases:['target','elbow','pick','shoulder'],onInit(s){s.tx=270;s.ty=100;s.elbowUp=true;},onReset(s){s.tx=270;s.ty=100;},stage,
+  run(p,s,ui){const n=['target','elbow','pick','shoulder'].indexOf(p)+1;ui.activeLine(n);}
+});
+</script></body></html>

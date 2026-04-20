@@ -1,0 +1,32 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Boids flocking</title><link rel="stylesheet" href="maker-viz.css"></head><body>
+<a class="mv-nav" href="index.html">← Back</a><div id="app"></div>
+<script src="maker-viz.js"></script><script>
+function stage(s){
+  return `<svg viewBox="0 0 540 260">
+    <rect width="540" height="260" fill="#1D3557"/>
+    ${s.boids.map(b=>`<g transform="translate(${b.x},${b.y}) rotate(${Math.atan2(b.vy,b.vx)*180/Math.PI})"><polygon points="-6,-4 -6,4 8,0" fill="#FFD700" stroke="#FFF" stroke-width="0.5"/></g>`).join('')}
+    <text x="20" y="240" font-size="11" fill="#FFD700" font-weight="bold">🕊️ Reynolds 1987 · sep=${s.sep} align=${s.align} coh=${s.coh}</text>
+  </svg>`;
+}
+MakerViz.create({mount:'#app',title:'🕊️ Boids Flocking',subtitle:'Craig Reynolds, 1987!',
+  vars:{n:{label:'🐦 N',value:30,color:'#FFD700'}},
+  extras:[{kind:'slider',id:'sS',label:'Separation',min:0,max:100,value:40,step:5,onInput(v,s){s.sep=v/100;}},{kind:'slider',id:'aS',label:'Alignment',min:0,max:100,value:50,step:5,onInput(v,s){s.align=v/100;}},{kind:'slider',id:'cS',label:'Cohesion',min:0,max:100,value:30,step:5,onInput(v,s){s.coh=v/100;}}],
+  lines:['Separation: steer away from neighbors too close','Alignment: match average heading of neighbors','Cohesion: steer toward neighbor centroid','Sum 3 rules → murmuration emerges'],
+  phases:['sep','align','coh','step'],onInit(s){
+    s.sep=0.4;s.align=0.5;s.coh=0.3;
+    s.boids=Array.from({length:30},()=>({x:Math.random()*500+20,y:Math.random()*220+20,vx:(Math.random()-0.5)*4,vy:(Math.random()-0.5)*4}));
+  },onReset(s){s.boids.forEach(b=>{b.x=Math.random()*500+20;b.y=Math.random()*220+20;});},stage,
+  run(p,s,ui){const n=['sep','align','coh','step'].indexOf(p)+1;ui.activeLine(n);
+    if(p==='step'){
+      for(const b of s.boids){
+        let sx=0,sy=0,ax=0,ay=0,cx=0,cy=0,cnt=0,scnt=0;
+        for(const o of s.boids){if(o===b)continue;const dx=o.x-b.x,dy=o.y-b.y,d=Math.hypot(dx,dy);if(d<50){ax+=o.vx;ay+=o.vy;cx+=o.x;cy+=o.y;cnt++;if(d<20){sx-=dx/d;sy-=dy/d;scnt++;}}}
+        if(cnt>0){ax/=cnt;ay/=cnt;cx=cx/cnt-b.x;cy=cy/cnt-b.y;b.vx+=ax*s.align*0.1+cx*s.coh*0.002;b.vy+=ay*s.align*0.1+cy*s.coh*0.002;}
+        if(scnt>0){b.vx+=sx*s.sep*0.5;b.vy+=sy*s.sep*0.5;}
+        const sp=Math.hypot(b.vx,b.vy);if(sp>3){b.vx=b.vx/sp*3;b.vy=b.vy/sp*3;}
+        b.x+=b.vx;b.y+=b.vy;
+        if(b.x<10)b.x=530;if(b.x>530)b.x=10;if(b.y<10)b.y=250;if(b.y>250)b.y=10;
+      }
+    }}
+});
+</script></body></html>

@@ -1,0 +1,28 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Camera RGB — photon confetti</title><link rel="stylesheet" href="maker-viz.css"></head><body>
+<a class="mv-nav" href="index.html">← Back</a><div id="app"></div>
+<script src="maker-viz.js"></script><script>
+function stage(s){
+  const NG = 16;
+  let cells = '';
+  for (let y=0;y<NG;y++) for (let x=0;x<NG;x++){
+    const color = (x%2===0 && y%2===0) ? '#E63946' : (x%2===1 && y%2===1) ? '#457B9D' : '#40BF4A';
+    const noise = s.photons < 30 ? (Math.random() > s.photons/40 ? 0.3 : 1) : 1;
+    cells += `<rect x="${20+x*18}" y="${30+y*10}" width="16" height="9" fill="${color}" opacity="${noise}"/>`;
+  }
+  const bright = Math.min(1, s.photons/60);
+  return `<svg viewBox="0 0 540 260">
+    <rect width="540" height="260" fill="#0A0F1E"/>
+    ${s.stage === 'bayer' ? cells : ''}
+    ${s.stage === 'debayer' ? `<rect x="20" y="30" width="288" height="160" fill="#E8D7AC" opacity="${bright}"/><text x="164" y="115" text-anchor="middle" font-size="32">🐱</text>` : ''}
+    <text x="20" y="215" font-size="11" fill="#FFD700" font-weight="bold">${s.stage === 'bayer' ? '🎨 Bayer pattern: R/G/G/B mosaic' : s.stage === 'debayer' ? '✨ debayered — smooth image' : 'low light = shot noise rains down'}</text>
+    <text x="20" y="235" font-size="10" fill="#FFF">photon level: ${s.photons}% · your phone at night = mostly noise</text>
+  </svg>`;
+}
+MakerViz.create({mount:'#app',title:'🎨 Camera RGB — Photon Confetti',subtitle:'Zoom into a Bayer sensor!',
+  vars:{photons:{label:'☀️ light',value:60,color:'#FFD700'},stage:{label:'📷 stage',value:'photons',color:'#E63946'}},
+  extras:[{kind:'slider',id:'pS',label:'Light level %',min:5,max:100,value:60,step:5,onInput(v,s){s.photons=v;}}],
+  lines:['Photons hit each pixel (R/G/G/B mosaic)','Pixel counts = raw signal + shot noise','Debayer: interpolate missing colors','Output: smooth RGB image'],
+  phases:['photons','bayer','debayer','out'],onInit(s){s.photons=60;s.stage='photons';},onReset(s){s.photons=60;s.stage='photons';},stage,
+  run(p,s,ui){const n=['photons','bayer','debayer','out'].indexOf(p)+1;ui.activeLine(n);s.stage=p;ui.setVar('stage',p,{display:p});}
+});
+</script></body></html>

@@ -1,0 +1,27 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Turtle (LOGO)</title><link rel="stylesheet" href="maker-viz.css"></head><body>
+<a class="mv-nav" href="index.html">← Back</a><div id="app"></div>
+<script src="maker-viz.js"></script><script>
+function stage(s){
+  return `<svg viewBox="0 0 540 260">
+    <rect width="540" height="260" fill="#F4E8CB"/>
+    <path d="${s.path.map((p,i)=>`${i===0?'M':'L'}${p.x},${p.y}`).join(' ')}" fill="none" stroke="#E63946" stroke-width="2"/>
+    <g transform="translate(${s.x},${s.y}) rotate(${s.heading})"><text y="4" font-size="20">🐢</text></g>
+    <text x="20" y="240" font-size="11" fill="#264653" font-weight="bold">🐢 Seymour Papert 1967 · FD 50 · RT 90 · REPEAT 4</text>
+  </svg>`;
+}
+MakerViz.create({mount:'#app',title:'🐢 Turtle (LOGO)',subtitle:'It all started in 1967!',
+  vars:{heading:{label:'🧭 h°',value:0,color:'#FF6B35'}},
+  extras:[{kind:'slider',id:'sS',label:'Shape (0-3)',min:0,max:3,value:1,step:1,onInput(v,s){s.shape=v;}}],
+  lines:['FD n: move forward n pixels','RT θ: rotate right θ degrees','REPEAT k [...]: loop','Draw: square, triangle, spiral, Koch'],
+  phases:['forward','rotate','draw','repeat'],onInit(s){s.x=270;s.y=180;s.heading=-90;s.path=[{x:270,y:180}];s.shape=1;s.step=0;},onReset(s){s.x=270;s.y=180;s.heading=-90;s.path=[{x:270,y:180}];s.step=0;},stage,
+  run(p,s,ui){const n=['forward','rotate','draw','repeat'].indexOf(p)+1;ui.activeLine(n);
+    const shapes=[{sides:3,ang:120,len:50},{sides:4,ang:90,len:50},{sides:6,ang:60,len:40},{sides:36,ang:10,len:8}];
+    const sh=shapes[s.shape];
+    if(s.step<sh.sides*2){
+      const isRot=s.step%2===1;
+      if(isRot){s.heading+=sh.ang;}
+      else{const dx=Math.cos(s.heading*Math.PI/180)*sh.len;const dy=Math.sin(s.heading*Math.PI/180)*sh.len;s.x+=dx;s.y+=dy;s.path.push({x:s.x,y:s.y});}
+      s.step++;
+    }}
+});
+</script></body></html>

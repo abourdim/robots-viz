@@ -1,0 +1,35 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Occupancy grid</title><link rel="stylesheet" href="maker-viz.css"></head><body>
+<a class="mv-nav" href="index.html">← Back</a><div id="app"></div>
+<script src="maker-viz.js"></script><script>
+function stage(s){
+  const W=24, H=14, cell=16;
+  const grid = s.grid;
+  let cells = '';
+  for (let y=0;y<H;y++) for (let x=0;x<W;x++){
+    const p = grid[y*W+x];
+    const fill = p < 0.3 ? '#F0F0F0' : p > 0.7 ? '#111' : '#888';
+    cells += `<rect x="${40+x*cell}" y="${30+y*cell}" width="${cell-1}" height="${cell-1}" fill="${fill}"/>`;
+  }
+  return `<svg viewBox="0 0 540 260">
+    <rect width="540" height="260" fill="#1A1B2E"/>
+    ${cells}
+    <circle cx="${40+s.rx*cell}" cy="${30+s.ry*cell}" r="7" fill="#E63946" stroke="#FFF" stroke-width="2"/>
+    <text x="20" y="20" font-size="11" fill="#FFD700" font-weight="bold">🔲 occupancy map · black=wall · white=free · gray=unknown</text>
+    <text x="20" y="250" font-size="10" fill="#FFF">⬜ Minecraft meets reality — beam probabilistic updates each cell</text>
+  </svg>`;
+}
+MakerViz.create({mount:'#app',title:'🔲 Occupancy Grid',subtitle:'Minecraft, but reality!',
+  vars:{rx:{label:'📍 x',value:5,color:'#E63946'},ry:{label:'📍 y',value:7,color:'#E63946'}},
+  lines:['Robot shoots lidar beams','Each cell: start at 0.5 (unknown)','Beam hits → update toward 1.0; pass-through → toward 0.0','Over time: clear walls emerge'],
+  phases:['beam','bayesUpdate','move','paint'],onInit(s){
+    s.grid = new Array(24*14).fill(0.5);
+    // walls
+    for (let x=0;x<24;x++){s.grid[x]=1;s.grid[(14-1)*24+x]=1;}
+    for (let y=0;y<14;y++){s.grid[y*24]=1;s.grid[y*24+23]=1;}
+    // obstacle
+    for (let y=6;y<9;y++)for (let x=12;x<16;x++)s.grid[y*24+x]=1;
+    s.rx=5;s.ry=7;
+  },onReset(s){s.rx=5;s.ry=7;},stage,
+  run(p,s,ui){const n=['beam','bayesUpdate','move','paint'].indexOf(p)+1;ui.activeLine(n);if(p==='move'){s.rx=((s.rx+1)%22)||1;ui.setVar('rx',s.rx,{flash:true});}}
+});
+</script></body></html>

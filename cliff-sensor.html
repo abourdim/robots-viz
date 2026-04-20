@@ -1,0 +1,33 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Cliff sensor</title><link rel="stylesheet" href="maker-viz.css"></head><body>
+<a class="mv-nav" href="index.html">← Back</a><div id="app"></div>
+<script src="maker-viz.js"></script><script>
+function stage(s){
+  const x = 50 + s.x;
+  const onCliff = x > 380;
+  const darkFloor = s.dark;
+  const fooled = darkFloor && !onCliff;
+  const sensorVal = onCliff ? 5 : fooled ? 40 : 850;
+  return `<svg viewBox="0 0 540 240">
+    <rect width="540" height="240" fill="#F4E8CB"/>
+    <rect x="0" y="180" width="400" height="60" fill="${darkFloor?'#2B2B2B':'#A1662F'}"/>
+    <rect x="400" y="230" width="140" height="10" fill="#4A2A12"/>
+    <g transform="translate(${x},150)">
+      <rect width="50" height="30" fill="#264653" rx="4"/>
+      <circle cx="25" cy="35" r="5" fill="#FFD700"/>
+      <line x1="25" y1="40" x2="25" y2="${onCliff?80:55}" stroke="#E63946" stroke-width="2" stroke-dasharray="2 2"/>
+      <text x="25" y="-5" text-anchor="middle" font-size="12">🤖</text>
+    </g>
+    <g transform="translate(20,30)">
+      <text font-size="12" font-weight="bold" fill="#264653">IR reflection: ${sensorVal}</text>
+      <text y="20" font-size="11" font-weight="bold" fill="${onCliff?'#E63946':fooled?'#FF6B35':'#40BF4A'}">${onCliff?'⚠️ CLIFF! brake brake brake':fooled?'😵 fooled by black carpet!':'✅ floor detected, happy Roomba'}</text>
+    </g>
+  </svg>`;
+}
+MakerViz.create({mount:'#app',title:'🐱 Cliff Sensor',subtitle:'Roomba stair anxiety!',
+  vars:{reading:{label:'👁️ IR',value:850,color:'#FFD700'}},
+  extras:[{kind:'slider',id:'xS',label:'Robot position',min:0,max:400,value:100,step:10,onInput(v,s){s.x=v;}},{kind:'toggle',id:'dT',label:'🖤 Dark carpet',value:false,onToggle(v,s){s.dark=v;}}],
+  lines:['IR LED + photodetector under front bumper','Bright return → floor present','Dim return → CLIFF! (or dark carpet 😵)','Below threshold → stop motors immediately'],
+  phases:['emit','sense','compare','act'],onInit(s){s.x=100;s.dark=false;},onReset(s){s.x=100;s.dark=false;},stage,
+  run(p,s,ui){const n=['emit','sense','compare','act'].indexOf(p)+1;ui.activeLine(n);const x=50+s.x;const v=x>380?5:s.dark?40:850;ui.setVar('reading',v,{flash:true});}
+});
+</script></body></html>

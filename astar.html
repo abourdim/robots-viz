@@ -1,0 +1,55 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><title>A* path</title><link rel="stylesheet" href="maker-viz.css"></head><body>
+<a class="mv-nav" href="index.html">← Back</a><div id="app"></div>
+<script src="maker-viz.js"></script><script>
+const W=24,H=14;
+function stage(s){
+  const cell=16;
+  let cells='';
+  for (let y=0;y<H;y++)for (let x=0;x<W;x++){
+    const idx=y*W+x;
+    const wall = s.walls.has(idx);
+    const open = s.openSet.has(idx);
+    const closed = s.closedSet.has(idx);
+    const onPath = s.path.has(idx);
+    const fill = wall?'#111':onPath?'#FFD700':closed?'#98D98E':open?'#87CEEB':'#F0F0F0';
+    cells += `<rect x="${40+x*cell}" y="${30+y*cell}" width="${cell-1}" height="${cell-1}" fill="${fill}"/>`;
+  }
+  return `<svg viewBox="0 0 540 260">
+    <rect width="540" height="260" fill="#1A1B2E"/>
+    ${cells}
+    <circle cx="${40+s.sx*cell+7}" cy="${30+s.sy*cell+7}" r="6" fill="#40BF4A"/>
+    <circle cx="${40+s.gx*cell+7}" cy="${30+s.gy*cell+7}" r="6" fill="#E63946"/>
+    <text x="20" y="20" font-size="10" fill="#FFD700" font-weight="bold">blue=open · green=closed · yellow=path · ⭐ GPS for toddlers</text>
+    <text x="20" y="250" font-size="10" fill="#FFF">expansions: ${s.closedSet.size} · path len: ${s.path.size}</text>
+  </svg>`;
+}
+function reset(s){s.walls=new Set([30,31,32,33,54,77,78,100,101,102,126,127,150,174,175,176]);s.openSet=new Set([s.sy*W+s.sx]);s.closedSet=new Set();s.path=new Set();s.parent={};s.gScore={};s.gScore[s.sy*W+s.sx]=0;}
+MakerViz.create({mount:'#app',title:'⭐ A* Path Planning',subtitle:'GPS for toddlers!',
+  vars:{expanded:{label:'🔎 expanded',value:0,color:'#98D98E'},pathLen:{label:'📏 path',value:0,color:'#FFD700'}},
+  lines:['Start with open set = {start}','Pick lowest f = g + h','Expand neighbors, update g','Reached goal → reconstruct path'],
+  phases:['init','pick','expand','reconstruct'],onInit(s){s.sx=1;s.sy=1;s.gx=22;s.gy=12;reset(s);},onReset(s){s.sx=1;s.sy=1;s.gx=22;s.gy=12;reset(s);},stage,
+  run(p,s,ui){const n=['init','pick','expand','reconstruct'].indexOf(p)+1;ui.activeLine(n);
+    if(p==='pick'||p==='expand'){
+      if(s.openSet.size===0)return;
+      let best=-1,bestF=Infinity;
+      for(const idx of s.openSet){
+        const x=idx%W,y=Math.floor(idx/W);
+        const g=s.gScore[idx]||0;
+        const h=Math.abs(x-s.gx)+Math.abs(y-s.gy);
+        if(g+h<bestF){bestF=g+h;best=idx;}
+      }
+      s.openSet.delete(best);s.closedSet.add(best);
+      const bx=best%W,by=Math.floor(best/W);
+      if(bx===s.gx&&by===s.gy){let cur=best;while(cur!=null){s.path.add(cur);cur=s.parent[cur];}return;}
+      for(const [dx,dy] of [[0,1],[0,-1],[1,0],[-1,0]]){
+        const nx=bx+dx,ny=by+dy;if(nx<0||nx>=W||ny<0||ny>=H)continue;
+        const ni=ny*W+nx;if(s.walls.has(ni)||s.closedSet.has(ni))continue;
+        const ng=(s.gScore[best]||0)+1;
+        if(!(ni in s.gScore)||ng<s.gScore[ni]){s.gScore[ni]=ng;s.parent[ni]=best;s.openSet.add(ni);}
+      }
+      ui.setVar('expanded',s.closedSet.size,{flash:true});
+    }
+    if(p==='reconstruct'&&s.path.size){ui.setVar('pathLen',s.path.size,{display:s.path.size+' cells'});}
+  }
+});
+</script></body></html>

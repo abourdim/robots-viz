@@ -1,0 +1,24 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Imitation learning</title><link rel="stylesheet" href="maker-viz.css"></head><body>
+<a class="mv-nav" href="index.html">← Back</a><div id="app"></div>
+<script src="maker-viz.js"></script><script>
+function stage(s){
+  const demoPath = `M 60 130 Q 150 ${130-80*Math.sin(s.t*0.01)} 270 130 Q 390 ${130+80*Math.sin(s.t*0.02)} 500 130`;
+  const noisy = !s.clean;
+  return `<svg viewBox="0 0 540 260">
+    <rect width="540" height="260" fill="#F4E8CB"/>
+    <path d="${demoPath}" fill="none" stroke="#E63946" stroke-width="3" stroke-dasharray="5 3"/>
+    <text x="60" y="50" font-size="11" fill="#E63946" font-weight="bold">— human demo</text>
+    <path d="${demoPath}" fill="none" stroke="${noisy?'#FF6B35':'#40BF4A'}" stroke-width="${noisy?2:3}" transform="translate(0,${noisy?10+Math.sin(s.t*0.3)*8:5})"/>
+    <text x="60" y="70" font-size="11" fill="${noisy?'#FF6B35':'#40BF4A'}" font-weight="bold">— robot copy (${noisy?'noisy':'clean'})</text>
+    <g transform="translate(${60+s.t%440},${noisy?135+Math.sin(s.t*0.3)*8:130})"><circle r="10" fill="#457B9D"/><text y="4" text-anchor="middle" font-size="11">🤖</text></g>
+    <text x="20" y="240" font-size="11" fill="#264653" font-weight="bold">🎭 teach, don\'t program · ALVINN 1989 · Tesla today</text>
+  </svg>`;
+}
+MakerViz.create({mount:'#app',title:'🎭 Imitation Learning',subtitle:'Teach, don\'t program!',
+  vars:{match:{label:'🎯 match',value:0,color:'#40BF4A'}},
+  extras:[{kind:'toggle',id:'cT',label:'🧪 Clean demo',value:true,onToggle(v,s){s.clean=v;}}],
+  lines:['Human drags demonstration path','Robot fits spline to (x,y) waypoints','Replay copy of path','Noise in demo → bad student'],
+  phases:['demo','fit','replay','eval'],onInit(s){s.clean=true;s.t=0;},onReset(s){s.t=0;s.clean=true;},stage,
+  run(p,s,ui){const n=['demo','fit','replay','eval'].indexOf(p)+1;ui.activeLine(n);s.t+=6;ui.setVar('match',s.clean?'100%':'67%',{display:s.clean?'100%':'67%'});}
+});
+</script></body></html>

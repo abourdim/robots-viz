@@ -1,0 +1,28 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Hexapod</title><link rel="stylesheet" href="maker-viz.css"></head><body>
+<a class="mv-nav" href="index.html">← Back</a><div id="app"></div>
+<script src="maker-viz.js"></script><script>
+function stage(s){
+  const phase = t => s.gait==='tripod' ? Math.sin(s.t + (t%2)*Math.PI) : s.gait==='wave' ? Math.sin(s.t + t*Math.PI/3) : Math.sin(s.t + t*Math.PI/6);
+  const legs = [];
+  for (let i=0;i<6;i++){
+    const lr = i<3?-1:1;
+    const lx = 270 + lr*30;
+    const ly = 110 + (i%3)*30;
+    const up = phase(i) > 0;
+    legs.push(`<line x1="${lx}" y1="${ly}" x2="${lx+lr*35}" y2="${ly+(up?-8:15)}" stroke="#E63946" stroke-width="4"/>`);
+  }
+  return `<svg viewBox="0 0 540 260">
+    <rect width="540" height="260" fill="#F4E8CB"/>
+    <ellipse cx="270" cy="140" rx="40" ry="50" fill="#264653" stroke="#1D3557" stroke-width="2"/>
+    ${legs.join('')}
+    <text x="20" y="240" font-size="11" fill="#264653" font-weight="bold">🕷️ gait: ${s.gait} · tripod=fast, wave=stable, metachronal=smooth</text>
+  </svg>`;
+}
+MakerViz.create({mount:'#app',title:'🕷️ Hexapod',subtitle:'Tripod gait tutorial!',
+  vars:{gait:{label:'👣 gait',value:'tripod',color:'#E63946'}},
+  extras:[{kind:'slider',id:'gS',label:'Gait (0=tripod 1=wave 2=metachronal)',min:0,max:2,value:0,step:1,onInput(v,s){s.gait=['tripod','wave','metachronal'][v];}}],
+  lines:['6 legs, each servo-controlled','Gait = phase pattern across legs','Tripod: 3 up, 3 down (fastest)','Wave: one at a time (slowest, stablest)'],
+  phases:['phase','cycle','step','stride'],onInit(s){s.gait='tripod';s.t=0;},onReset(s){s.gait='tripod';s.t=0;},stage,
+  run(p,s,ui){const n=['phase','cycle','step','stride'].indexOf(p)+1;ui.activeLine(n);s.t+=0.5;ui.setVar('gait',s.gait,{display:s.gait});}
+});
+</script></body></html>

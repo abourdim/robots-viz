@@ -1,0 +1,33 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><title>DC motor cutaway</title><link rel="stylesheet" href="maker-viz.css"></head><body>
+<a class="mv-nav" href="index.html">← Back</a><div id="app"></div>
+<script src="maker-viz.js"></script><script>
+function stage(s){
+  const angle = s.angle;
+  return `<svg viewBox="0 0 540 260">
+    <rect width="540" height="260" fill="#F4E8CB"/>
+    <g transform="translate(270,130)">
+      <circle r="90" fill="#DDD" stroke="#264653" stroke-width="3"/>
+      <rect x="-90" y="-20" width="15" height="40" fill="#E63946"/>
+      <text x="-82" y="5" text-anchor="middle" font-size="10" font-weight="bold" fill="#FFF">N</text>
+      <rect x="75" y="-20" width="15" height="40" fill="#457B9D"/>
+      <text x="82" y="5" text-anchor="middle" font-size="10" font-weight="bold" fill="#FFF">S</text>
+      <g transform="rotate(${angle})">
+        <rect x="-3" y="-50" width="6" height="100" fill="#FFD700"/>
+        <rect x="-40" y="-2" width="80" height="4" fill="#B8860B"/>
+        <rect x="-42" y="-5" width="6" height="10" fill="#333"/>
+        <rect x="36" y="-5" width="6" height="10" fill="#333"/>
+        <circle r="6" fill="#264653"/>
+      </g>
+      ${s.speed > 50 && Math.random() > 0.7 ? '<text x="45" y="-25" font-size="14" fill="#FFD700">⚡</text>':''}
+    </g>
+    <text x="270" y="240" text-anchor="middle" font-size="12" font-weight="bold" fill="#264653">🔧 brushed DC · commutator flips current direction · brushes wear out ⚠️</text>
+  </svg>`;
+}
+MakerViz.create({mount:'#app',title:'🔧 DC Motor Cutaway',subtitle:'The sparky one!',
+  vars:{speed:{label:'🔄 rpm',value:0,color:'#FFD700'}},
+  extras:[{kind:'slider',id:'vS',label:'V applied',min:0,max:100,value:40,step:5,onInput(v,s){s.V=v;}}],
+  lines:['Current through rotor winding → magnetic field','Interacts with stator N/S magnets → torque','Commutator flips current every half-turn','Brushes transfer current (and wear)'],
+  phases:['current','torque','flip','spin'],onInit(s){s.angle=0;s.V=40;s.speed=0;},onReset(s){s.angle=0;s.V=40;s.speed=0;},stage,
+  run(p,s,ui){const n=['current','torque','flip','spin'].indexOf(p)+1;ui.activeLine(n);s.angle+=s.V*2;s.speed=s.V;ui.setVar('speed',s.speed,{display:(s.V*30)+' rpm',flash:true});}
+});
+</script></body></html>

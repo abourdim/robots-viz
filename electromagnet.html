@@ -1,0 +1,30 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Electromagnet</title><link rel="stylesheet" href="maker-viz.css"></head><body>
+<a class="mv-nav" href="index.html">← Back</a><div id="app"></div>
+<script src="maker-viz.js"></script><script>
+function stage(s){
+  const lift = s.current * 0.5;
+  const on = s.current > 10;
+  return `<svg viewBox="0 0 540 260">
+    <rect width="540" height="260" fill="#F4E8CB"/>
+    <g transform="translate(220,30)">
+      <rect width="100" height="50" fill="#666" stroke="#264653" stroke-width="3"/>
+      ${Array.from({length:5},(_,i)=>`<rect x="${10+i*18}" y="10" width="12" height="30" fill="${on?'#FFD700':'#888'}"/>`).join('')}
+      <text x="50" y="75" text-anchor="middle" font-size="10" font-weight="bold" fill="#264653">coil · ${s.current}A</text>
+    </g>
+    ${on && Array.from({length:3},(_,i)=>`<ellipse cx="270" cy="100" rx="${50+i*15}" ry="${20+i*8}" fill="none" stroke="#FFD700" stroke-width="1" opacity="${0.6-i*0.15}"/>`).join('')}
+    <g transform="translate(230,${on?85:140})">
+      <rect width="80" height="30" fill="#888" stroke="#264653" stroke-width="2"/>
+      <text x="40" y="20" text-anchor="middle" font-size="11" font-weight="bold" fill="#FFF">steel nails</text>
+    </g>
+    <text x="270" y="220" text-anchor="middle" font-size="12" font-weight="bold" fill="#264653">${on?`🧲 pulling ${lift.toFixed(0)}kg · cut current → DROP`:'no current → no field → drop'}</text>
+    <text x="270" y="240" text-anchor="middle" font-size="10" fill="#264653">junkyard claw & semiconductor pick-and-place</text>
+  </svg>`;
+}
+MakerViz.create({mount:'#app',title:'🧲 Electromagnet Pickup',subtitle:'Junkyard claw game!',
+  vars:{lift:{label:'🏋️ lift',value:0,color:'#FFD700'}},
+  extras:[{kind:'slider',id:'iS',label:'Current (A)',min:0,max:30,value:0,step:1,onInput(v,s){s.current=v;}}],
+  lines:['Coil + current → magnetic field','Attracts ferrous metals','Lift ∝ current × coil turns','Cut current → instant release'],
+  phases:['current','field','attract','release'],onInit(s){s.current=0;},onReset(s){s.current=0;},stage,
+  run(p,s,ui){const n=['current','field','attract','release'].indexOf(p)+1;ui.activeLine(n);ui.setVar('lift',s.current*0.5,{display:(s.current*0.5).toFixed(1)+'kg',flash:true});}
+});
+</script></body></html>

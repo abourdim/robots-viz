@@ -1,0 +1,35 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><title>E-stop</title><link rel="stylesheet" href="maker-viz.css"></head><body>
+<a class="mv-nav" href="index.html">← Back</a><div id="app"></div>
+<script src="maker-viz.js"></script><script>
+function stage(s){
+  const stopped = s.stopped;
+  return `<svg viewBox="0 0 540 260">
+    <rect width="540" height="260" fill="#F4E8CB"/>
+    <g transform="translate(80,70)">
+      <circle cx="40" cy="40" r="45" fill="${stopped?'#7A1B1B':'#E63946'}" stroke="#4A1010" stroke-width="4"/>
+      <circle cx="40" cy="40" r="30" fill="${stopped?'#5A1010':'#C0342B'}" stroke="#4A1010" stroke-width="2"/>
+      <text x="40" y="45" text-anchor="middle" font-size="11" font-weight="bold" fill="#FFF">E-STOP</text>
+      <text x="40" y="105" text-anchor="middle" font-size="11" font-weight="bold" fill="#264653">${stopped?'🔘 pressed':'push when danger'}</text>
+    </g>
+    <g transform="translate(220,80)">
+      <rect width="120" height="60" fill="${stopped?'#888':'#FFD700'}" stroke="#264653" stroke-width="2" rx="3"/>
+      <text x="60" y="22" text-anchor="middle" font-size="10" font-weight="bold" fill="#264653">safety relay</text>
+      <text x="60" y="42" text-anchor="middle" font-size="11" font-weight="bold" fill="${stopped?'#E63946':'#40BF4A'}">${stopped?'OPEN':'CLOSED'}</text>
+    </g>
+    <g transform="translate(400,80)">
+      <circle r="30" fill="${stopped?'#555':'#40BF4A'}" stroke="#264653" stroke-width="3"/>
+      <text y="4" text-anchor="middle" font-size="14">${stopped?'💤':'⚙️'}</text>
+      <text y="55" text-anchor="middle" font-size="11" font-weight="bold" fill="#264653">motor + brake</text>
+    </g>
+    <text x="270" y="220" text-anchor="middle" font-size="11" font-weight="bold" fill="#264653">hardware chain: button → relay → motor contactor → dynamic brake</text>
+    <text x="270" y="238" text-anchor="middle" font-size="11" font-weight="bold" fill="#E63946">🚨 software e-stop is NOT a real e-stop</text>
+  </svg>`;
+}
+MakerViz.create({mount:'#app',title:'🚨 E-Stop Chain',subtitle:'The Big Red Button!',
+  vars:{stopped:{label:'🚨 estop',value:'no',color:'#E63946'}},
+  extras:[{kind:'toggle',id:'pT',label:'Push button',value:false,onToggle(v,s){s.stopped=v;}}],
+  lines:['Button pressed → circuit broken','Safety relay drops out','Motor contactor opens → no current','Motor becomes generator → brake resistor'],
+  phases:['press','relay','contactor','brake'],onInit(s){s.stopped=false;},onReset(s){s.stopped=false;},stage,
+  run(p,s,ui){const n=['press','relay','contactor','brake'].indexOf(p)+1;ui.activeLine(n);ui.setVar('stopped',s.stopped?'YES':'no',{display:s.stopped?'YES':'no',flash:true});}
+});
+</script></body></html>

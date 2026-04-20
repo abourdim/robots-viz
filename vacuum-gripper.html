@@ -1,0 +1,30 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Vacuum gripper</title><link rel="stylesheet" href="maker-viz.css"></head><body>
+<a class="mv-nav" href="index.html">← Back</a><div id="app"></div>
+<script src="maker-viz.js"></script><script>
+function stage(s){
+  const force = s.vac * s.area / 100;
+  const lift = !s.hole && force > s.weight;
+  return `<svg viewBox="0 0 540 260">
+    <rect width="540" height="260" fill="#F4E8CB"/>
+    <g transform="translate(200,60)">
+      <rect width="140" height="20" fill="#264653"/>
+      <path d="M 50 20 L 30 60 L 110 60 L 90 20 Z" fill="#666" stroke="#264653" stroke-width="2"/>
+      <rect x="20" y="60" width="100" height="10" fill="#999"/>
+      ${s.hole?'<circle cx="50" cy="65" r="3" fill="#FFF"/>':''}
+    </g>
+    <g transform="translate(230,${lift?90:160})">
+      <rect width="80" height="60" fill="#A1662F"/>
+      <text x="40" y="36" text-anchor="middle" font-size="12" font-weight="bold" fill="#FFF">📦 ${s.weight}kg</text>
+    </g>
+    <text x="270" y="220" text-anchor="middle" font-size="11" font-weight="bold" fill="#264653">vacuum ${s.vac}kPa × area ${s.area}cm² = ${force.toFixed(1)}N · weight ${(s.weight*10).toFixed(0)}N</text>
+    <text x="270" y="240" text-anchor="middle" font-size="12" font-weight="bold" fill="${lift?'#40BF4A':'#E63946'}">${s.hole?'😱 hole in cup — suction lost!':lift?'✅ lifted':'⚠️ too weak'}</text>
+  </svg>`;
+}
+MakerViz.create({mount:'#app',title:'👃 Vacuum Gripper',subtitle:'Robot with a vuvuzela!',
+  vars:{force:{label:'💪 F',value:0,color:'#FFD700'}},
+  extras:[{kind:'slider',id:'vS',label:'Vacuum (kPa)',min:0,max:80,value:60,step:5,onInput(v,s){s.vac=v;}},{kind:'slider',id:'aS',label:'Cup area cm²',min:5,max:100,value:40,step:5,onInput(v,s){s.area=v;}},{kind:'slider',id:'wS',label:'Object kg',min:0,max:5,value:2,step:0.5,onInput(v,s){s.weight=v;}},{kind:'toggle',id:'hT',label:'🕳️ Hole in cup',value:false,onToggle(v,s){s.hole=v;}}],
+  lines:['Pump removes air → vacuum forms','Atmospheric pressure pushes object up','Lift force = vacuum × cup area','Hole or bad seal → game over'],
+  phases:['pump','seal','lift','check'],onInit(s){s.vac=60;s.area=40;s.weight=2;s.hole=false;},onReset(s){s.vac=60;s.area=40;s.weight=2;s.hole=false;},stage,
+  run(p,s,ui){const n=['pump','seal','lift','check'].indexOf(p)+1;ui.activeLine(n);ui.setVar('force',s.vac*s.area/100,{display:(s.vac*s.area/100).toFixed(1)+'N',flash:true});}
+});
+</script></body></html>

@@ -1,0 +1,27 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Pneumatic muscle</title><link rel="stylesheet" href="maker-viz.css"></head><body>
+<a class="mv-nav" href="index.html">← Back</a><div id="app"></div>
+<script src="maker-viz.js"></script><script>
+function stage(s){
+  const len = 200 - s.pressure * 1.2;
+  const width = 20 + s.pressure * 0.15;
+  return `<svg viewBox="0 0 540 260">
+    <rect width="540" height="260" fill="#F4E8CB"/>
+    <g transform="translate(170,90)">
+      <ellipse cx="${len/2}" cy="0" rx="${len/2}" ry="${width}" fill="#E63946" opacity="0.7" stroke="#A4161A" stroke-width="2"/>
+      ${Array.from({length:10},(_,i)=>`<line x1="${i*(len/10)}" y1="${-width}" x2="${(i+1)*(len/10)}" y2="${width}" stroke="#264653" stroke-width="1" opacity="0.5"/>`).join('')}
+      <circle cx="0" cy="0" r="8" fill="#264653"/>
+      <circle cx="${len}" cy="0" r="8" fill="#264653"/>
+    </g>
+    <g transform="translate(${170+len+20},100)"><text font-size="22">🏋️</text><text y="25" text-anchor="middle" font-size="11" font-weight="bold" fill="#264653">load</text></g>
+    <text x="20" y="210" font-size="12" font-weight="bold" fill="#264653">💨 pneumatic muscle: braided sleeve + inflation → contracts</text>
+    <text x="20" y="230" font-size="11" fill="#264653">pressure: ${s.pressure}psi · length: ${len.toFixed(0)} · 5× force density of real muscle</text>
+  </svg>`;
+}
+MakerViz.create({mount:'#app',title:'💨 McKibben Muscle',subtitle:'Soft robot dream!',
+  vars:{contract:{label:'📏 shrink',value:0,color:'#E63946'}},
+  extras:[{kind:'slider',id:'pS',label:'Pressure (psi)',min:0,max:80,value:20,step:5,onInput(v,s){s.pressure=v;}}],
+  lines:['Braided sleeve wrapped around air bladder','Inflate → bladder expands radially','Braid forces length to SHRINK','Output: muscle-like pull'],
+  phases:['pressurize','expand','contract','pull'],onInit(s){s.pressure=20;},onReset(s){s.pressure=20;},stage,
+  run(p,s,ui){const n=['pressurize','expand','contract','pull'].indexOf(p)+1;ui.activeLine(n);ui.setVar('contract',s.pressure*1.2,{display:(s.pressure*1.2).toFixed(0)+'mm',flash:true});}
+});
+</script></body></html>

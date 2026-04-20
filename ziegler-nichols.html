@@ -1,0 +1,27 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Ziegler-Nichols</title><link rel="stylesheet" href="maker-viz.css"></head><body>
+<a class="mv-nav" href="index.html">← Back</a><div id="app"></div>
+<script src="maker-viz.js"></script><script>
+function stage(s){
+  const W=500,H=120;
+  const n = Math.max(2, s.hist.length);
+  const pts = s.hist.map((v,i)=>`${(i/(n-1))*W},${H/2 - v*1.2}`).join(' ');
+  return `<svg viewBox="0 0 540 240">
+    <rect x="10" y="10" width="${W+20}" height="${H+20}" fill="#0A0F1E" stroke="#FFD700" stroke-width="3" rx="8"/>
+    <polyline points="${pts}" fill="none" stroke="${s.oscillating?'#E63946':'#40BF4A'}" stroke-width="2" transform="translate(10,10)"/>
+    <text x="20" y="30" font-size="11" fill="${s.oscillating?'#E63946':'#40BF4A'}" font-weight="bold">${s.oscillating?'🎵 oscillating @ Kp=Ku → measure Tu':'stable'}</text>
+    <text x="20" y="170" font-size="12" font-weight="bold" fill="#264653">Kp=${s.kP} · Ku=${s.ku||'?'} · Tu=${s.tu||'?'}s</text>
+    <text x="20" y="195" font-size="11" fill="#264653">ZN rules: P=0.6×Ku, I=1.2×Ku/Tu, D=0.075×Ku×Tu (1942, still works)</text>
+  </svg>`;
+}
+MakerViz.create({mount:'#app',title:'🎚️ Ziegler-Nichols Auto-Tune',subtitle:'PID for lazy engineers!',
+  vars:{kP:{label:'P',value:0,color:'#E63946'},ku:{label:'Ku',value:0,color:'#FFD700'}},
+  extras:[{kind:'slider',id:'kS',label:'Crank P',min:0,max:100,value:20,step:5,onInput(v,s){s.kP=v;}}],
+  lines:['Increase P until system oscillates','Note Kp = ultimate gain Ku','Measure period Tu','Apply ZN magic ratios → tuned PID'],
+  phases:['crank','osc','measure','compute'],onInit(s){s.kP=20;s.hist=[];s.t=0;s.oscillating=false;},onReset(s){s.hist=[];s.t=0;},stage,
+  run(p,s,ui){s.t+=0.3;const n=['crank','osc','measure','compute'].indexOf(p)+1;ui.activeLine(n);
+    s.oscillating=s.kP>60;
+    const v=s.oscillating?Math.sin(s.t)*40:Math.sin(s.t)*5*Math.exp(-s.t*0.03);
+    s.hist.push(v);if(s.hist.length>80)s.hist.shift();
+    if(p==='compute'&&s.oscillating){s.ku=s.kP;s.tu=2;ui.setVar('ku',s.ku,{display:s.ku.toFixed(0),flash:true});}}
+});
+</script></body></html>

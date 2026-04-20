@@ -1,0 +1,28 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Linear actuator</title><link rel="stylesheet" href="maker-viz.css"></head><body>
+<a class="mv-nav" href="index.html">← Back</a><div id="app"></div>
+<script src="maker-viz.js"></script><script>
+function stage(s){
+  const speed = 10 / s.pitch;
+  const force = s.pitch * 50;
+  return `<svg viewBox="0 0 540 260">
+    <rect width="540" height="260" fill="#F4E8CB"/>
+    <g transform="translate(50,100)">
+      <rect width="60" height="60" fill="#264653" rx="4"/>
+      <text x="30" y="38" text-anchor="middle" font-size="13" fill="#FFF">M</text>
+    </g>
+    <line x1="110" y1="130" x2="${240+s.pos}" y2="130" stroke="#B8860B" stroke-width="12"/>
+    ${Array.from({length:15},(_,i)=>`<line x1="${120+i*((s.pos+100)/15)}" y1="120" x2="${120+i*((s.pos+100)/15)+4}" y2="140" stroke="#B8860B" stroke-width="2"/>`).join('')}
+    <rect x="${240+s.pos-10}" y="115" width="30" height="30" fill="#E63946" stroke="#264653" stroke-width="2"/>
+    <g transform="translate(${240+s.pos+30},110)"><text font-size="24">🏋️</text></g>
+    <text x="270" y="210" text-anchor="middle" font-size="12" font-weight="bold" fill="#264653">lead pitch ${s.pitch}mm/rev · speed=${speed.toFixed(1)}mm/s · force=${force}N</text>
+    <text x="270" y="228" text-anchor="middle" font-size="11" fill="#264653">fat thread = fast, thin = strong · hospital beds, 3D printer Z, rocket gimbals</text>
+  </svg>`;
+}
+MakerViz.create({mount:'#app',title:'🔩 Linear Actuator',subtitle:'Robot stiff-arm!',
+  vars:{speed:{label:'🏃 speed',value:0,color:'#FFD700'},force:{label:'💪 force',value:0,color:'#E63946'}},
+  extras:[{kind:'slider',id:'pS',label:'Lead pitch (mm)',min:1,max:20,value:5,step:1,onInput(v,s){s.pitch=v;}}],
+  lines:['Motor rotates lead screw','Nut travels along screw','Small pitch = slow but strong','Big pitch = fast but weak'],
+  phases:['rotate','translate','force','tradeoff'],onInit(s){s.pitch=5;s.pos=0;s.speed=0;s.force=0;},onReset(s){s.pitch=5;s.pos=0;},stage,
+  run(p,s,ui){const n=['rotate','translate','force','tradeoff'].indexOf(p)+1;ui.activeLine(n);s.pos=(s.pos+10/s.pitch*3)%200;const sp=10/s.pitch;const f=s.pitch*50;ui.setVar('speed',sp,{display:sp.toFixed(1)+'mm/s',flash:true});ui.setVar('force',f,{display:f+'N'});}
+});
+</script></body></html>

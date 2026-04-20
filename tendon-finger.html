@@ -1,0 +1,34 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Tendon finger</title><link rel="stylesheet" href="maker-viz.css"></head><body>
+<a class="mv-nav" href="index.html">← Back</a><div id="app"></div>
+<script src="maker-viz.js"></script><script>
+function stage(s){
+  const a1 = s.pull * 0.6;
+  const a2 = s.pull * 0.8;
+  const a3 = s.pull * 1.0;
+  return `<svg viewBox="0 0 540 260">
+    <rect width="540" height="260" fill="#F4E8CB"/>
+    <g transform="translate(80,180)">
+      <rect x="0" y="0" width="40" height="40" fill="#E63946" stroke="#264653" stroke-width="2" rx="3"/>
+      <text x="20" y="26" text-anchor="middle" font-size="11" font-weight="bold" fill="#FFF">M</text>
+    </g>
+    <g transform="translate(150,120) rotate(${a1})">
+      <rect x="0" y="-10" width="70" height="20" fill="#FFE5C8" stroke="#264653" stroke-width="2" rx="5"/>
+      <g transform="translate(70,0) rotate(${a2})">
+        <rect x="0" y="-8" width="55" height="16" fill="#FFE5C8" stroke="#264653" stroke-width="2" rx="4"/>
+        <g transform="translate(55,0) rotate(${a3})">
+          <rect x="0" y="-6" width="40" height="12" fill="#FFE5C8" stroke="#264653" stroke-width="2" rx="3"/>
+        </g>
+      </g>
+    </g>
+    <g transform="translate(30,70)"><text font-size="18">💪</text><text y="28" text-anchor="middle" font-size="10" font-weight="bold" fill="#264653">bicep analogy</text></g>
+    <text x="270" y="245" text-anchor="middle" font-size="12" font-weight="bold" fill="#264653">🪢 one motor + tendon + passive spring = curling finger</text>
+  </svg>`;
+}
+MakerViz.create({mount:'#app',title:'🪢 Tendon Finger',subtitle:'Bio-mimicry on the cheap!',
+  vars:{pull:{label:'🪢 pull',value:0,color:'#E63946'}},
+  extras:[{kind:'slider',id:'pS',label:'Tendon pull',min:0,max:80,value:0,step:5,onInput(v,s){s.pull=v;}}],
+  lines:['Motor pulls cable','Cable routes through 3 finger joints','Each joint bends proportionally','Passive spring returns on release'],
+  phases:['pull','route','curl','spring'],onInit(s){s.pull=0;},onReset(s){s.pull=0;},stage,
+  run(p,s,ui){const n=['pull','route','curl','spring'].indexOf(p)+1;ui.activeLine(n);}
+});
+</script></body></html>

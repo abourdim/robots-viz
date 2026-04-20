@@ -1,0 +1,25 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Biomimetic fish</title><link rel="stylesheet" href="maker-viz.css"></head><body>
+<a class="mv-nav" href="index.html">← Back</a><div id="app"></div>
+<script src="maker-viz.js"></script><script>
+function stage(s){
+  const tailY = Math.sin(s.t)*s.tailAmp;
+  const St = s.tailAmp * 0.03;
+  return `<svg viewBox="0 0 540 260">
+    <rect width="540" height="260" fill="#1D3557"/>
+    <g transform="translate(${s.x},130)">
+      <ellipse cx="0" cy="0" rx="60" ry="20" fill="#40BF4A" stroke="#264653" stroke-width="2"/>
+      <circle cx="40" cy="-5" r="3" fill="#FFF"/>
+      <circle cx="40" cy="-5" r="1.5" fill="#264653"/>
+      <path d="M -60 0 L -95 ${tailY-15} L -80 0 L -95 ${tailY+15} Z" fill="#40BF4A" stroke="#264653" stroke-width="2"/>
+    </g>
+    <text x="20" y="240" font-size="11" fill="#FFD700" font-weight="bold">🐟 St=${St.toFixed(2)} · 0.2-0.4 = efficient (real fish law)</text>
+  </svg>`;
+}
+MakerViz.create({mount:'#app',title:'🐟 Biomimetic Fish',subtitle:'Kinematic undulation!',
+  vars:{St:{label:'📊 St',value:0,color:'#FFD700'}},
+  extras:[{kind:'slider',id:'aS',label:'Tail amplitude',min:0,max:25,value:12,step:1,onInput(v,s){s.tailAmp=v;}}],
+  lines:['Tail oscillates at 2 Hz','Amplitude = stroke length','Strouhal St = f × A / V','Real fish: St ≈ 0.2-0.4 (efficiency zone)'],
+  phases:['stroke','thrust','efficiency','swim'],onInit(s){s.tailAmp=12;s.x=100;s.t=0;},onReset(s){s.x=100;s.tailAmp=12;s.t=0;},stage,
+  run(p,s,ui){const n=['stroke','thrust','efficiency','swim'].indexOf(p)+1;ui.activeLine(n);s.t+=0.3;s.x+=s.tailAmp*0.15;if(s.x>500)s.x=100;ui.setVar('St',s.tailAmp*0.03,{display:(s.tailAmp*0.03).toFixed(2),flash:true});}
+});
+</script></body></html>

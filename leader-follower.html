@@ -1,0 +1,29 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Leader-follower</title><link rel="stylesheet" href="maker-viz.css"></head><body>
+<a class="mv-nav" href="index.html">← Back</a><div id="app"></div>
+<script src="maker-viz.js"></script><script>
+function stage(s){
+  return `<svg viewBox="0 0 540 260">
+    <rect width="540" height="260" fill="#F4E8CB"/>
+    <g transform="translate(${s.lead.x},${s.lead.y})"><circle r="14" fill="#E63946" stroke="#FFD700" stroke-width="3"/><text y="5" text-anchor="middle" font-size="12">👑</text></g>
+    ${s.ducks.map((d,i)=>`<g transform="translate(${d.x},${d.y})"><circle r="10" fill="#FFD700" stroke="#264653" stroke-width="2"/><text y="4" text-anchor="middle" font-size="10">🦆</text></g>`).join('')}
+    ${s.ducks.map((d,i)=>`<line x1="${i===0?s.lead.x:s.ducks[i-1].x}" y1="${i===0?s.lead.y:s.ducks[i-1].y}" x2="${d.x}" y2="${d.y}" stroke="#264653" stroke-dasharray="3 3" opacity="0.5"/>`).join('')}
+    <text x="20" y="240" font-size="12" font-weight="bold" fill="#264653">👑 leader wanders · 🦆 ducklings maintain offset</text>
+  </svg>`;
+}
+MakerViz.create({mount:'#app',title:'👑 Leader-Follower',subtitle:'Duckling mode!',
+  vars:{gap:{label:'📏 gap',value:0,color:'#FFD700'}},
+  extras:[{kind:'slider',id:'wS',label:'Leader wobble',min:0,max:30,value:5,step:1,onInput(v,s){s.wobble=v;}}],
+  lines:['Leader moves via own planner / user input','Follower i targets position(leader) − offset·i','Each follower applies lag filter','Formation emerges'],
+  phases:['lead','target','follow','lag'],onInit(s){
+    s.lead={x:100,y:130};s.ducks=Array.from({length:5},(_,i)=>({x:100-40*(i+1),y:130}));s.wobble=5;s.t=0;
+  },onReset(s){s.lead={x:100,y:130};s.ducks.forEach((d,i)=>{d.x=100-40*(i+1);d.y=130;});s.t=0;},stage,
+  run(p,s,ui){s.t+=0.05;const n=['lead','target','follow','lag'].indexOf(p)+1;ui.activeLine(n);
+    s.lead.x=270+Math.cos(s.t)*200;s.lead.y=130+Math.sin(s.t*1.3)*s.wobble*2;
+    for(let i=0;i<s.ducks.length;i++){
+      const tgt=i===0?s.lead:s.ducks[i-1];
+      const dx=tgt.x-s.ducks[i].x, dy=tgt.y-s.ducks[i].y;
+      const d=Math.hypot(dx,dy);
+      if(d>30){s.ducks[i].x+=dx/d*4;s.ducks[i].y+=dy/d*4;}
+    }}
+});
+</script></body></html>
